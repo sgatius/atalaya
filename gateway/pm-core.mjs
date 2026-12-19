@@ -22,7 +22,7 @@ import * as gestion from "../tools/gestion.mjs";
 
 // La web la arranca la pasarela en segundo plano y la para al cerrarse (tools/app-auto.mjs).
 export { URL_APP_POR_DEFECTO, urlApp, appViva, arrancarApp } from "../tools/app-auto.mjs";
-import { urlApp, appViva, arrancarApp } from "../tools/app-auto.mjs";
+import { diasColor, urlApp, appViva, arrancarApp } from "../tools/app-auto.mjs";
 import { HERRAMIENTAS } from "./pm-herramientas.mjs";
 import { crearTrabajo } from "./pm-trabajo.mjs";
 import { texto, json, error, esperar, Fallo } from "./pm-ayudas.mjs";
@@ -134,7 +134,7 @@ export function crearPmCore({ root, llamarHerramienta = null, deps = {} }) {
     if (nombre === "pm_metricas") {
       const n = nodoDe(arbol, args.nodo);
       const fotos = espejo.fotos(root, arbol, n.id);
-      const m = { ...metricas.calcular(fotos), evolucion: metricas.evolucion(fotos) };
+      const m = { ...metricas.calcular(fotos, Date.now(), diasColor(root)), evolucion: metricas.evolucion(fotos) };
       return json(`Métricas de ${n.nombre} (épicas y descartadas no cuentan; parada = en curso sin cambios ${m.diasParada} días)`, { ...m, atencion: m.atencion.slice(0, 60).map(({ url: _u, ...x }) => x), totalAtencion: m.atencion.length, epicas: m.epicas.map(({ url: _u, ...x }) => x) });
     }
     if (nombre === "pm_mi_semana") {

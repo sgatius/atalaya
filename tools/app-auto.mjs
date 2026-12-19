@@ -24,15 +24,29 @@ export async function appViva(url) {
 }
 
 // ---------- ajustes locales (.pm/ajustes.json, no se versiona) ----------
-export const AJUSTES_POR_DEFECTO = Object.freeze({ arrancarAppConClaude: true, avisarActualizaciones: true });
+export const AJUSTES_POR_DEFECTO = Object.freeze({ arrancarAppConClaude: true, avisarActualizaciones: true, diasColorBloqueada: 7, diasColorParada: 28 });
+/** Días sin cambios a partir de los que una cifra sale en color: [mínimo, máximo]. Menos de 14 no cuenta como parada. */
+export const RANGO_COLOR = Object.freeze({ diasColorBloqueada: [1, 90], diasColorParada: [14, 180] });
+const enRango = (k, v) => Number.isInteger(v) && v >= RANGO_COLOR[k][0] && v <= RANGO_COLOR[k][1];
 const ficheroAjustes = (root) => path.join(pmDir(root), "ajustes.json");
 export function leerAjustes(root) {
   try { return { ...AJUSTES_POR_DEFECTO, ...JSON.parse(fs.readFileSync(ficheroAjustes(root), "utf8")) }; } catch { return { ...AJUSTES_POR_DEFECTO }; }
+}
+/** Límites de color para las métricas. Un valor imposible en el fichero (editado a mano) se ignora. */
+export function diasColor(root) {
+  const a = leerAjustes(root);
+  const de = (k) => (enRango(k, a[k]) ? a[k] : AJUSTES_POR_DEFECTO[k]);
+  return { bloqueada: de("diasColorBloqueada"), parada: de("diasColorParada") };
 }
 export function guardarAjustes(root, cambios = {}) {
   const a = leerAjustes(root);
   if (cambios.arrancarAppConClaude !== undefined) a.arrancarAppConClaude = !!cambios.arrancarAppConClaude;
   if (cambios.avisarActualizaciones !== undefined) a.avisarActualizaciones = !!cambios.avisarActualizaciones;
+  for (const k of Object.keys(RANGO_COLOR)) {
+    if (cambios[k] === undefined) continue;
+    if (!enRango(k, cambios[k])) throw Object.assign(new Error(`Los días tienen que ser un número entero entre ${RANGO_COLOR[k].join(" y ")}`), { status: 400 });
+    a[k] = cambios[k];
+  }
   fs.mkdirSync(pmDir(root), { recursive: true });
   fs.writeFileSync(ficheroAjustes(root), JSON.stringify(a, null, 2) + "\n");
   return a;

@@ -1,3 +1,4 @@
+import { diasColor } from "../../../tools/app-auto.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import * as cartera from "../../../tools/cartera.mjs";
@@ -35,7 +36,7 @@ export function rutasSeguimiento({ ruta, root, memo }) {
     nodoDe(arbol, p.id);
     return memo(`metricas:${p.id}`, () => {
       const fotos = espejo.fotos(root, arbol, p.id);
-      return { ...metricas.recortar(metricas.calcular(fotos)), evolucion: metricas.evolucion(fotos) };
+      return { ...metricas.recortar(metricas.calcular(fotos, Date.now(), diasColor(root))), evolucion: metricas.evolucion(fotos) };
     });
   });
   ruta("GET", "/api/nodo/:id/espejo/:clave", ({ p }) => {

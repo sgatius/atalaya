@@ -23,6 +23,8 @@ test("métricas de grupo: avance sin épicas ni descartadas, bloqueadas, paradas
   assert.deepEqual([a.bloqueadasLargas, a.paradasLargas], [1, 1]);
   const b = calcular([{ id: "c", nombre: "C", sincronizado: "x", elementos: [e("C-1", "por-hacer", "Blocked"), e("C-2", "en-curso", "En curso", { actualizado: "2026-11-20T00:00:00Z" })] }], ahora).proyectos[0];
   assert.deepEqual([b.bloqueadas, b.bloqueadasLargas, b.paradas, b.paradasLargas], [1, 0, 1, 0], "reciente: cuenta, pero no se marca");
+  const estricta = calcular([{ id: "c", nombre: "C", sincronizado: "x", elementos: [e("C-1", "por-hacer", "Blocked"), e("C-2", "en-curso", "En curso", { actualizado: "2026-11-20T00:00:00Z" })] }], ahora, { bloqueada: 1, parada: 14 });
+  assert.deepEqual([estricta.total.bloqueadasLargas, estricta.proyectos[0].paradasLargas, estricta.diasColor.bloqueada], [1, 1, 1], "con los días de los ajustes");
   assert.deepEqual(m.sinFoto, ["B"]);
   assert.deepEqual(m.atencion.map((x) => [x.clave, x.motivo, x.dias]), [["A-2", "bloqueada", 37], ["A-3", "parada", 37]]);
   assert.equal(m.ritmo.length, 12);

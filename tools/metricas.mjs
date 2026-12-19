@@ -2,9 +2,8 @@
 // Las épicas no cuentan como trabajo: agrupan. Sin estimaciones, todo se mide en número de elementos.
 const DIA = 864e5;
 export const DIAS_PARADA = 14;
-// A partir de aquí se marcan en color: lo que lleva demasiado sin moverse
-export const DIAS_BLOQUEO_LARGO = 7;
-export const DIAS_PARADA_LARGA = 28;
+// Días sin cambios a partir de los que se marcan en color, si no se pasan los de los ajustes
+const DIAS_COLOR = { bloqueada: 7, parada: 28 };
 const SEMANAS = 12;
 // Por el nombre del estado o la etiqueta. «Desbloqueada» no está bloqueada y «Previsto» no está en revisión.
 export const BLOQUEADA = /(?<!un|des)(block|bloque)|imped/i;
@@ -18,7 +17,7 @@ const puntos = (xs) => xs.reduce((s, e) => s + (e.estimacion ?? 0), 0);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
 const reciente = (f, ahora) => !!f && ahora - Date.parse(f) < 28 * DIA;
 
-function fila(elementos, ahora) {
+function fila(elementos, ahora, color = DIAS_COLOR) {
   const trabajo = elementos.filter((e) => e.tipo !== "epica");
   const vivas = trabajo.filter((e) => e.estado !== "cancelado");
   const hechas = vivas.filter((e) => e.estado === "hecho");
@@ -27,8 +26,8 @@ function fila(elementos, ahora) {
     total: vivas.length, hechas: hechas.length, avance: pct(hechas.length, vivas.length),
     bloqueadas: vivas.filter(bloqueada).length, enRevision: vivas.filter((e) => abierta(e) && REVISION.test(e.estadoNativo || "")).length,
     paradas: vivas.filter((e) => parada(e, ahora)).length,
-    bloqueadasLargas: vivas.filter((e) => bloqueada(e) && diasSin(e, ahora) >= DIAS_BLOQUEO_LARGO).length,
-    paradasLargas: vivas.filter((e) => parada(e, ahora) && diasSin(e, ahora) >= DIAS_PARADA_LARGA).length,
+    bloqueadasLargas: vivas.filter((e) => bloqueada(e) && diasSin(e, ahora) >= color.bloqueada).length,
+    paradasLargas: vivas.filter((e) => parada(e, ahora) && diasSin(e, ahora) >= color.parada).length,
     cerradas28: hechas.filter((e) => reciente(e.resuelto, ahora)).length, nuevas28: trabajo.filter((e) => reciente(e.creado, ahora)).length,
     puntos: puntos(conPuntos), puntosHechos: puntos(conPuntos.filter((e) => e.estado === "hecho")), conPuntos: conPuntos.length,
     avancePuntos: pct(puntos(conPuntos.filter((e) => e.estado === "hecho")), puntos(conPuntos)),
@@ -64,13 +63,14 @@ function epicas(proyecto, elementos) {
 }
 
 /** `proyectos`: [{ id, nombre, sincronizado, elementos }]. Los que no tienen foto se listan aparte. */
-export function calcular(proyectos, ahora = Date.now()) {
+export function calcular(proyectos, ahora = Date.now(), color = DIAS_COLOR) {
   const con = proyectos.filter((p) => p.sincronizado);
   const todos = con.flatMap((p) => p.elementos);
   return {
     diasParada: DIAS_PARADA,
-    proyectos: con.map((p) => ({ id: p.id, nombre: p.nombre, sincronizado: p.sincronizado, ...fila(p.elementos, ahora) })),
-    total: fila(todos, ahora),
+    diasColor: color,
+    proyectos: con.map((p) => ({ id: p.id, nombre: p.nombre, sincronizado: p.sincronizado, ...fila(p.elementos, ahora, color) })),
+    total: fila(todos, ahora, color),
     sinFoto: proyectos.filter((p) => !p.sincronizado).map((p) => p.nombre),
     atencion: con.flatMap((p) => p.elementos.filter((e) => e.tipo !== "epica" && (bloqueada(e) || parada(e, ahora)))
       .map((e) => ({ proyecto: p.nombre, clave: e.clave, titulo: e.titulo, url: e.url, motivo: bloqueada(e) ? "bloqueada" : "parada", estado: e.estadoNativo, responsable: e.responsable?.nombre ?? null, dias: diasSin(e, ahora) })))

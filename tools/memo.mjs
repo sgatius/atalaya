@@ -2,6 +2,7 @@
 // de ficheros cuesta mucho menos que releer las fotos y volver a calcular.
 import fs from "node:fs";
 import path from "node:path";
+import { pmDir } from "./root.mjs";
 
 function sellos(dir, hondo, out) {
   let entradas = [];
@@ -13,10 +14,12 @@ function sellos(dir, hondo, out) {
   }
 }
 
-/** Firma de los datos locales: cartera, cambios, configuración, plugins y la hora (hay cifras que dependen del día). */
+/** Firma de los datos locales: cartera, cambios, configuración, plugins, ajustes y la hora (hay cifras que dependen del día). */
 export function firma(root, ahora = Date.now()) {
   const out = [String(Math.floor(ahora / 3600e3))];
   for (const [dir, hondo] of [["cartera", 12], ["changes", 4], ["config", 3], ["plugins", 1]]) sellos(path.join(root, dir), hondo, out);
+  // Los días a partir de los que se pone color están en los ajustes locales
+  try { const s = fs.statSync(path.join(pmDir(root), "ajustes.json")); out.push(`ajustes:${s.mtimeMs}:${s.size}`); } catch {}
   return out.join("\n");
 }
 

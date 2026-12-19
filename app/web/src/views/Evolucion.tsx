@@ -15,8 +15,8 @@ export const Avance = ({ v, detalle }: { v: number | null; detalle?: string }) =
   </div>
 );
 /** Cifra de bloqueadas o paradas: en color solo si alguna lleva demasiado tiempo sin cambios. */
-export const Cifra = ({ n, largas = 0, tipo }: { n: number; largas?: number; tipo: "bloqueada" | "parada" }) => (largas > 0
-  ? <b className={tipo === "bloqueada" ? "error" : "ambar"} title={`${largas} sin cambios desde hace ${tipo === "bloqueada" ? 7 : 28} días o más`}>{n}</b> : <>{n}</>);
+export const Cifra = ({ n, largas = 0, tipo, dias }: { n: number; largas?: number; tipo: "bloqueada" | "parada"; dias: number }) => (largas > 0
+  ? <b className={tipo === "bloqueada" ? "error" : "ambar"} title={`${largas} sin cambios desde hace ${dias} días o más`}>{n}</b> : <>{n}</>);
 
 function Lineas({ semanas, series, titulo }: { semanas: SemanaEv[]; titulo: string; series: { campo: keyof SemanaEv; nombre: string; clase: string }[] }) {
   const valores = series.flatMap((s) => semanas.map((x) => x[s.campo] as number | null).filter((v): v is number => v !== null));

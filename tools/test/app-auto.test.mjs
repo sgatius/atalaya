@@ -10,6 +10,17 @@ import * as auto from "../app-auto.mjs";
 const raiz = () => fs.mkdtempSync(path.join(os.tmpdir(), "atalaya-auto-"));
 beforeEach(() => auto._reiniciar());
 
+test("ajustes: días a partir de los que se avisa con color", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "atalaya-color-"));
+  assert.deepEqual(auto.diasColor(root), { bloqueada: 7, parada: 28 });
+  auto.guardarAjustes(root, { diasColorBloqueada: 3 });
+  assert.deepEqual(auto.diasColor(root), { bloqueada: 3, parada: 28 });
+  for (const mal of [{ diasColorBloqueada: 0 }, { diasColorParada: 13 }, { diasColorParada: "30" }, { diasColorBloqueada: 2.5 }, { diasColorBloqueada: null }]) assert.throws(() => auto.guardarAjustes(root, mal), /entre/);
+  assert.deepEqual(auto.diasColor(root), { bloqueada: 3, parada: 28 }, "un valor no válido no cambia nada");
+  fs.writeFileSync(path.join(root, ".pm", "ajustes.json"), JSON.stringify({ diasColorBloqueada: "x", diasColorParada: 60 }));
+  assert.deepEqual(auto.diasColor(root), { bloqueada: 7, parada: 60 });
+});
+
 test("ajustes: por defecto arranca con Claude; se puede desactivar y se guarda en .pm", () => {
   const root = raiz();
   assert.equal(auto.leerAjustes(root).arrancarAppConClaude, true);

@@ -20,11 +20,14 @@ const Memoria = lazy(() => import("./views/Memoria"));
 const leerLS = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const guardarLS = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 
-const NAV = [
+// Dos bloques: lo del día a día (con las pantallas que añaden los plugins) y lo ocasional
+const DIARIO = [
   { id: "inicio", texto: "Inicio", icono: Home },
   { id: "cartera", texto: "Cartera", icono: FolderTree },
   { id: "riesgos", texto: "Riesgos", icono: ShieldAlert },
   { id: "memoria", texto: "Memoria", icono: Brain },
+];
+const OCASIONAL = [
   { id: "cambios", texto: "Cambios", icono: GitPullRequest },
   { id: "actividad", texto: "Actividad", icono: Activity },
   { id: "plugins", texto: "Plugins", icono: Plug },
@@ -41,10 +44,9 @@ export default function App() {
   const [bienvenida, setBienvenida] = useState(() => !leerLS("atalaya.bienvenida"));
   const seccion = ruta[0] === "nodo" ? "cartera" : ruta[0];
   const pendientes = estado.datos?.primerosPasos.filter((p) => !p.hecho).length ?? 0;
-  // Los plugins activos pueden añadir su entrada al menú (antes de «Plugins»)
+  // Los plugins activos pueden añadir su entrada al menú, al final del primer bloque
   const dePlugins = (estado.datos?.menu ?? []).map((m) => ({ id: `app/${m.id}`, texto: m.texto, icono: LayoutGrid }));
-  const corte = NAV.findIndex((n) => n.id === "plugins");
-  const menu = [...NAV.slice(0, corte), ...dePlugins, ...NAV.slice(corte)];
+  const bloques = [{ nombre: "Día a día", entradas: [...DIARIO, ...dePlugins] }, { nombre: "Más opciones", entradas: OCASIONAL }];
 
   const cerrarBienvenida = (destino?: string) => {
     guardarLS("atalaya.bienvenida", new Date().toISOString());
@@ -83,12 +85,12 @@ export default function App() {
           <img src="/atalaya.svg" width={30} height={30} alt="" style={{ borderRadius: 8 }} />
           <div className="texto">Atalaya<small>v{estado.datos?.version ?? "…"}</small></div>
         </div>
-        {menu.map((n) => (
-          <a key={n.id} href={`#/${n.id}`} title={n.texto} aria-label={n.texto} className={`nav${(seccion === "app" ? `app/${ruta[1]}` : seccion) === n.id ? " on" : ""}`}>
+        {bloques.map((b) => <nav key={b.nombre} className="bloque" aria-label={b.nombre}>{b.entradas.map((n) => (
+          <a key={n.id} href={`#/${n.id}`} title={n.texto} aria-label={n.texto} aria-current={(seccion === "app" ? `app/${ruta[1]}` : seccion) === n.id ? "page" : undefined} className={`nav${(seccion === "app" ? `app/${ruta[1]}` : seccion) === n.id ? " on" : ""}`}>
             <n.icono size={17} /> <span className="texto">{n.texto}</span>
             {n.id === "inicio" && pendientes > 0 && <span className="count">{pendientes} por hacer</span>}
           </a>
-        ))}
+        ))}</nav>)}
         <div className="foot">
           <button className="btn ghost sm" onClick={() => setApariencia(true)} title="Apariencia" aria-label="Apariencia"><Palette size={14} /> <span className="texto">Apariencia</span></button>
           <span className="texto" title={estado.datos?.raiz}>Carpeta: {estado.datos?.raiz.split(/[\\/]/).slice(-2).join("\\") ?? "…"}</span>

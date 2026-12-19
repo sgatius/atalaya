@@ -19,6 +19,9 @@ test("memo: no recalcula hasta que cambia un fichero de datos", () => {
     assert.deepEqual([pedir(), pedir()], [2, 2]);
     fs.rmSync(f);
     assert.equal(pedir(), 3);
+    fs.mkdirSync(path.join(root, ".pm"));
+    fs.writeFileSync(path.join(root, ".pm", "ajustes.json"), "{}");
+    assert.deepEqual([pedir(), pedir()], [4, 4], "los días de color están en los ajustes");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

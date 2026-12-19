@@ -29,6 +29,8 @@ p { margin: 0 0 8px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 700; font-size: 16px; }
 .brand small { font-weight: 500; color: var(--muted); font-size: 11px; display: block; }
 .nav { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text-2); text-decoration: none; transition: background .15s var(--ease), color .15s; }
+.side .bloque { display: flex; flex-direction: column; gap: 4px; }
+.side .bloque + .bloque { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line-2); }
 .nav:hover { background: var(--surface-2); color: var(--text); }
 .nav.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
 .nav .count { margin-left: auto; font-size: 11px; color: var(--muted); }
@@ -63,6 +65,7 @@ p { margin: 0 0 8px; }
 .papelera .entrada .que { flex: 1; min-width: 0; }
 .papelera .entrada .que .sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn.ghost { border-color: transparent; background: transparent; }
+.enlace { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .btn.sm { padding: 4px 9px; font-size: 12px; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; border: 1px solid var(--line-2); color: var(--text-2); background: var(--surface-2); white-space: nowrap; }
@@ -209,6 +212,13 @@ a.tab { text-decoration: none; }
 .aviso-version { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .aviso-version > span { flex: 1; min-width: 220px; }
 .grupo-epica { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.grupo-epica > summary { cursor: pointer; }
+.epica-fila { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; width: calc(100% - 20px); vertical-align: middle; }
+.epica-fila .avance { flex-direction: row-reverse; align-items: center; gap: 8px; width: 170px; font-size: 12.5px; }
+.epica-fila .avance .progreso { flex: 1; }
+.epica-fila .avance > span:first-child { min-width: 42px; text-align: right; }
+.segmentos .cuenta { font-variant-numeric: tabular-nums; opacity: .75; }
+.segmentos button:disabled { opacity: .5; cursor: default; }
 .grupo-epica > .stack { margin-top: 8px; }
 .solo-estrecho { display: none; justify-self: start; }
 @media (max-width: 1180px) {

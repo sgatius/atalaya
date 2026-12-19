@@ -3,12 +3,13 @@ import { useRefresco } from "../refresco";
 import { useState } from "react";
 import { api, fecha } from "../api";
 import { useCarga } from "../ui";
+import DiasColor, { DIAS_DE_SERIE, type Dias } from "../DiasColor";
 import PorPersona, { contar, type Persona } from "./PorPersona";
 import Evoluciones, { Avance, Cifra, Delta, type Cambio, type Evolucion } from "./Evolucion";
 
 type Fila = { total: number; hechas: number; avance: number | null; bloqueadas: number; enRevision: number; paradas: number; bloqueadasLargas?: number; paradasLargas?: number; cerradas28: number; nuevas28: number; puntos: number; puntosHechos: number; conPuntos: number; avancePuntos: number | null };
 type Datos = {
-  porPersona?: Persona[]; diasParada: number; evolucion: Evolucion; total: Fila; atencionTotal?: { bloqueada: number; parada: number }; sinFoto: string[];
+  porPersona?: Persona[]; diasParada: number; diasColor?: Dias; evolucion: Evolucion; total: Fila; atencionTotal?: { bloqueada: number; parada: number }; sinFoto: string[];
   proyectos: (Fila & { id: string; nombre: string; sincronizado: string })[];
   atencion: { proyecto: string; clave: string; titulo: string; url: string; motivo: string; estado: string; responsable: string | null; dias: number }[];
   ritmo: { semana: string; creadas: number; cerradas: number }[];
@@ -52,24 +53,27 @@ function Ritmo({ semanas }: { semanas: Datos["ritmo"] }) {
 export default function Metricas({ id, proyecto }: { id: string; proyecto?: boolean }) {
   const { datos: d, error: falloCarga, recargar } = useCarga(() => api<Datos>(`/api/nodo/${encodeURIComponent(id)}/metricas`), [id]);
   useRefresco(recargar);
+  const [ajustar, setAjustar] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [ver, setVer] = useState(15);
   const [persona, setPersona] = useState<string | null | undefined>(undefined);
   if (!d) return falloCarga ? <section className="card error">{falloCarga}</section> : null;
   const titulo = proyecto ? "Cómo va el proyecto" : "Cómo va el grupo";
   if (!d.proyectos.length) return <section className="card"><h2>{titulo}</h2><p className="muted">{proyecto ? <>Todavía no hay foto: sincronízalo en la pestaña <a href={`#/nodo/${id}/issues`}>Issues</a> para ver las cifras.</> : "Todavía no hay fotos de sus proyectos: sincronízalos para ver las cifras."}</p></section>;
+  const color = d.diasColor ?? DIAS_DE_SERIE;
   const hayPuntos = d.total.conPuntos > 0;
   const cambioDe = (pid: string) => d.evolucion.cambios.find((c) => c.id === pid)?.cambio ?? null;
   const columnas = (f: Fila, c: Cambio) => (
     <>
       <td><Avance v={f.avance} detalle={`${f.hechas}/${f.total}`} /></td>
       {hayPuntos && <td><Avance v={f.avancePuntos} detalle={`${f.puntosHechos}/${f.puntos}`} /></td>}
-      <td><Cifra n={f.bloqueadas} largas={f.bloqueadasLargas} tipo="bloqueada" /><Delta v={c?.bloqueadas} /></td><td>{f.enRevision}<Delta v={c?.enRevision} /></td><td><Cifra n={f.paradas} largas={f.paradasLargas} tipo="parada" /><Delta v={c?.paradas} /></td><td>{f.cerradas28}</td><td>{f.nuevas28}</td>
+      <td><Cifra n={f.bloqueadas} largas={f.bloqueadasLargas} tipo="bloqueada" dias={color.bloqueada} /><Delta v={c?.bloqueadas} /></td><td>{f.enRevision}<Delta v={c?.enRevision} /></td><td><Cifra n={f.paradas} largas={f.paradasLargas} tipo="parada" dias={color.parada} /><Delta v={c?.paradas} /></td><td>{f.cerradas28}</td><td>{f.nuevas28}</td>
     </>
   );
   const atencion = d.atencion.filter((a) => (!motivo || a.motivo === motivo) && (persona === undefined || a.responsable === persona));
   return (
     <>
+      {ajustar && <DiasColor dias={color} onClose={() => setAjustar(false)} />}
       <section className="card">
         <h2>{titulo}</h2>
         <div className="tabla-scroll">
@@ -81,7 +85,7 @@ export default function Metricas({ id, proyecto }: { id: string; proyecto?: bool
             </tbody>
           </table>
         </div>
-        <p className="muted">Sin contar épicas ni descartadas. «Parada»: en curso o en revisión, sin cambios en {d.diasParada} días o más. En rojo, si alguna bloqueada lleva 7 días o más sin cambios; en ámbar, si alguna parada lleva 28 o más. Entre paréntesis, la diferencia con hace una semana (aparece cuando hay foto de entonces).
+        <p className="muted">Sin contar épicas ni descartadas. «Parada»: en curso o en revisión, sin cambios en {d.diasParada} días o más. En rojo, si alguna bloqueada lleva {color.bloqueada} días o más sin cambios; en ámbar, si alguna parada lleva {color.parada} o más (<button className="enlace" onClick={() => setAjustar(true)}>cambiar</button>). Entre paréntesis, la diferencia con hace una semana (aparece cuando hay foto de entonces).
           {hayPuntos ? ` ${d.total.conPuntos} de ${d.total.total} tienen story points.` : " Ninguna tiene story points en la foto: sincroniza de nuevo para traerlos."}
           {d.sinFoto.length ? ` Sin foto, no incluidos: ${d.sinFoto.join(", ")}.` : ""}</p>
       </section>

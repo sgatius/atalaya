@@ -89,7 +89,7 @@ export const LECCIONES: Leccion[] = [
       { foco: "sistema", texto: "Atalaya consulta en tu sistema solo el trabajo que configuraste para cada proyecto. Es de solo lectura: por esta vía no se cambia nada." },
       { foco: "foto", texto: "Con eso guarda en tu portátil una foto: cada elemento con su estado, persona asignada, puntos y descripción. Claude la usa para contestarte sin consultar Jira cada vez." },
       { foco: "cada", texto: "En la pestaña «Issues» de la ficha, «Sincronizar ahora» la trae al momento. «Sincronizar solo cada…» viene apagado; actívalo y se aplicará a todos los proyectos mientras Atalaya esté en marcha. 30 minutos suele bastar. Las automáticas traen lo cambiado y, una vez al día, todo." },
-      { foco: "ficha", texto: "En «Estado en el sistema de gestión» ves cuántos hay en cada estado, qué ha cambiado desde la foto anterior y cada issue, agrupadas por épica con las subtareas debajo de su historia. Fíjate siempre en la fecha de la foto." },
+      { foco: "ficha", texto: "En «Estado en el sistema de gestión» ves cuántos hay en cada estado (pulsa uno para filtrar), qué ha cambiado desde la foto anterior y cada issue, agrupadas por épica con su barra de avance y las subtareas debajo de su historia. Fíjate siempre en la fecha de la foto." },
     ],
     prueba: "¿De cuándo son las fotos de mis proyectos?",
   },

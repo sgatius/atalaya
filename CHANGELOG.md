@@ -6,9 +6,13 @@ Cada versión publicada, de la más nueva a la más antigua. El formato de versi
 
 - **Apariencia**: cinco paletas para el modo claro y cinco para el oscuro, y la opción de seguir el modo del equipo.
 - **Inicio**: cuatro cifras arriba (bloqueadas, paradas, riesgos vencidos y cerradas en 7 días) que llevan a su lista.
-- El avance se ve con una barra, y las bloqueadas y paradas salen en color solo si alguna lleva demasiado sin cambios.
+- El avance se ve con una barra, y las bloqueadas y paradas salen en color solo si alguna lleva demasiado sin cambios
+  (7 y 28 días de serie; se cambia con el engranaje de Mi semana).
 - **Riesgos** agrupados por proyecto o por gravedad, con cuántos hay vencidos, sin acción y por aceptar en cada grupo.
 - **Ficha** más compacta: nombre, acciones y pestañas en una sola franja, y «Eliminar» dentro del menú «⋯».
+- **Issues**: barra de avance en cada épica y filtro por estado más claro. Lo cancelado ya no cuenta para el avance de la
+  épica, igual que en el Resumen.
+- **Menú** en dos bloques: lo del día a día y lo ocasional.
 - Las pantallas de Jira (2.28.0), Microsoft 365 (0.15.0) y Notas (0.3.0) usan los colores de la app; hay que actualizarlas
   desde Plugins.
 - Más contraste en avisos y etiquetas del modo claro.

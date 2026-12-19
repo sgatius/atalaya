@@ -4,6 +4,7 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { api, fecha } from "../api";
 import Markdown from "../Markdown";
 import { useAviso, useCarga } from "../ui";
+import { Avance } from "./Evolucion";
 
 type Elemento = { clave: string; url: string; titulo: string; tipo: string; tipoNativo: string; estado: string; estadoNativo: string; responsable: { nombre: string } | null; padre: { clave: string; titulo?: string; tipo?: string } | null; conDescripcion?: boolean };
 type Foto = { sincronizado: string | null; error: string | null; ambito?: string; total?: number; truncado?: boolean; novedades: { cuando: string; clave: string; titulo: string; que: string }[] } | null;
@@ -74,13 +75,18 @@ function porEpica(todos: Elemento[]): Grupo[] {
 function Epica({ nodo, g, visibles, abrir }: { nodo: string; g: Grupo; visibles: Set<string>; abrir: boolean }) {
   const [abierto, setAbierto] = useState(false);
   const dentro = g.elementos.filter((x) => visibles.has(x.e.clave));
-  const hechas = g.elementos.filter((x) => x.e.estado === "hecho").length;
+  // Como en el Resumen: lo cancelado no cuenta para el avance
+  const vivas = g.elementos.filter((x) => x.e.estado !== "cancelado");
+  const hechas = vivas.filter((x) => x.e.estado === "hecho").length;
+  const canceladas = g.elementos.length - vivas.length;
   const ver = abrir || abierto;
   return (
-    <details className="grupo-epica" open={ver} onToggle={(ev) => setAbierto(ev.currentTarget.open)}>
+    <details className="grupo-epica" open={ver} onToggle={(ev) => { if (!abrir) setAbierto(ev.currentTarget.open); /* lo que abre el filtro no se recuerda */ }}>
       <summary>
+        <div className="epica-fila"><span>
         {g.clave ? <><span className="mono">{g.clave}</span> <b>{g.titulo}</b></> : <b>Sin épica</b>}{" "}
-        <span className="muted">· {g.elementos.length ? `${hechas} de ${g.elementos.length} hechas` : "sin elementos"}{dentro.length !== g.elementos.length ? ` · ${dentro.length} con el filtro` : ""}{g.epica ? ` · ${g.epica.estadoNativo}` : ""}</span>
+        <span className="muted">· {g.elementos.length ? `${hechas} de ${vivas.length} hechas${canceladas ? ` · ${canceladas} ${canceladas === 1 ? "cancelada" : "canceladas"}` : ""}` : "sin elementos"}{dentro.length !== g.elementos.length ? ` · ${dentro.length} con el filtro` : ""}{g.epica ? ` · ${g.epica.estadoNativo}` : ""}</span>
+        </span>{vivas.length > 0 && <Avance v={Math.round((hechas / vivas.length) * 100)} />}</div>
       </summary>
       {ver && (
         <div className="stack" style={{ gap: 4 }}>
@@ -144,15 +150,15 @@ export default function Espejo({ id }: { id: string }) {
         {d.estado?.error && <p className="error">{d.estado.error}</p>}
         {!d.estado?.sincronizado ? <p className="muted">Todavía no hay foto de este proyecto.</p> : <>
           <p className="muted">{d.estado.ambito} · {d.estado.total} elementos · foto de {fecha(d.estado.sincronizado)}{d.estado.truncado ? " · incompleta: hay más de 2000" : ""}</p>
-          <div className="row">
-            {ESTADOS.map(([k, n]) => <button key={k} className={`btn sm${estado === k ? " primary" : ""}`} onClick={() => { setEstado(estado === k ? "" : k); setVer(100); }}>{n}: {todos.filter((e) => e.estado === k).length}</button>)}
-          </div>
+          <div><div className="segmentos" role="group" aria-label="Filtrar por estado">
+            {[["", "Todas"], ...ESTADOS].map(([k, n]) => { const c = k ? todos.filter((e) => e.estado === k).length : todos.length; return <button key={k} aria-pressed={estado === k} disabled={!c && estado !== k} onClick={() => { setEstado(k); setVer(100); }}>{n} <span className="cuenta">{c}</span></button>; })}
+          </div></div>
           {d.estado.novedades.length > 0 && <details><summary>Novedades ({d.estado.novedades.length})</summary>{d.estado.novedades.slice(0, 50).map((n, i) => <div key={i}><span className="muted">{fecha(n.cuando)}</span> <b>{n.clave}</b> {n.que} <span className="muted">{n.titulo}</span></div>)}</details>}
           <input value={filtro} onChange={(e) => { setFiltro(e.target.value); setVer(100); }} placeholder="Filtrar por clave, título o responsable" />
           <label className="check"><input type="checkbox" checked={agrupar} onChange={(e) => cambiarAgrupar(e.target.checked)} /> Agrupar por épica</label>
           {agrupar ? (
             <div className="stack" style={{ gap: 6 }}>
-              {grupos.map((g) => <Epica key={g.clave} nodo={id} g={g} visibles={visibles} abrir={grupos.length === 1 || !!q} />)}
+              {grupos.map((g) => <Epica key={g.clave} nodo={id} g={g} visibles={visibles} abrir={grupos.length === 1 || !!q || (!!estado && filtrados.length <= 40)} />)}
               {!grupos.length && <p className="muted">Nada con ese filtro.</p>}
             </div>
           ) : (

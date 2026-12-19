@@ -1,10 +1,11 @@
 // Mi semana: lo primero que ve el PM. Qué requiere su atención en toda la cartera y qué ha pasado en 7 días.
 import { useRefresco } from "../refresco";
 import { useState, type ReactNode } from "react";
-import { AlertTriangle, Copy } from "lucide-react";
+import { AlertTriangle, Copy, Settings } from "lucide-react";
 import { api, copiar, fecha } from "../api";
 import { useAviso, useCarga } from "../ui";
 import { Avance, Cifra, Delta, type Cambio } from "./Evolucion";
+import DiasColor, { DIAS_DE_SERIE, type Dias } from "../DiasColor";
 import PorPersona, { contar, type Persona } from "./PorPersona";
 
 type Issue = { id: string; proyecto: string; clave: string; titulo: string; url?: string; cuando: string; responsable?: string | null; que?: string };
@@ -12,7 +13,7 @@ type Riesgo = { nodo: string; de: string; id: string; titulo: string; fechaLimit
 export type Semana = {
   totales?: { bloqueadas: number; atencion: number; bloqueosNuevos: number; cambiosEstado: number; cerradas: number; nuevas: number };
   porPersona?: Persona[];
-  riesgos: { propuestos: number; porAceptar?: Riesgo[]; vencidas: Riesgo[]; sinAccion: Riesgo[] }; desde: string; diasParada: number;
+  riesgos: { propuestos: number; porAceptar?: Riesgo[]; vencidas: Riesgo[]; sinAccion: Riesgo[] }; desde: string; diasParada: number; diasColor?: Dias;
   proyectos: { id: string; nombre: string; sincronizado: string; avance: number | null; bloqueadas: number; paradas: number; bloqueadasLargas?: number; paradasLargas?: number; cerradas: number; nuevas: number; cambio: Cambio }[]; cambioTotal?: Cambio;
   atencion: { proyecto: string; clave: string; titulo: string; url: string; motivo: string; responsable: string | null; dias: number }[];
   bloqueosNuevos: Issue[]; cambiosEstado: Issue[]; cerradas: Issue[]; nuevas: Issue[];
@@ -56,6 +57,7 @@ export default function MiSemana() {
   const { datos: d, recargar } = useCarga(() => api<Semana>("/api/semana"));
   useRefresco(recargar);
   const [ver, setVer] = useState(8);
+  const [ajustar, setAjustar] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [persona, setPersona] = useState<string | null | undefined>(undefined);
   const decidir = async (r: Riesgo, aceptar: boolean) => {
@@ -70,29 +72,34 @@ export default function MiSemana() {
   const bloqueadas = d.totales?.bloqueadas ?? d.atencion.filter((a) => a.motivo === "bloqueada").length;
   const enAtencion = d.totales?.atencion ?? d.atencion.length;
   const filtrada = d.atencion.filter((a) => (!motivo || a.motivo === motivo) && (persona === undefined || a.responsable === persona));
+  const color = d.diasColor ?? DIAS_DE_SERIE;
   const suma = (k: "bloqueadasLargas" | "paradasLargas" | "cerradas" | "nuevas") => d.proyectos.reduce((s, p) => s + (p[k] ?? 0), 0);
   const verMotivo = (m: string) => { setMotivo(m); setPersona(undefined); setVer(8); bajarA("atencion"); };
   const largas = suma("bloqueadasLargas"), muyParadas = suma("paradasLargas"), cerradas = suma("cerradas"), vencidos = d.riesgos?.vencidas.length ?? 0;
   const peticion = "Usa Atalaya: prepara mi semana con pm_mi_semana. Dime en qué tengo que fijarme primero y por qué, proyecto a proyecto, y qué le preguntarías a cada responsable.";
   return (
     <>
+    {ajustar && <DiasColor dias={color} onClose={() => setAjustar(false)} />}
     <div className="totales-semana">
-      <Total n={bloqueadas} titulo="Bloqueadas" tono={largas ? "error" : undefined} onClick={() => verMotivo("bloqueada")} detalle={!bloqueadas ? "Nada bloqueado" : <>{largas ? `${largas} sin cambios en 7 días o más` : "Todas con cambios esta semana"}<Delta v={d.cambioTotal?.bloqueadas} /></>} />
-      <Total n={enAtencion - bloqueadas} titulo="Paradas" tono={muyParadas ? "ambar" : undefined} onClick={() => verMotivo("parada")} detalle={enAtencion === bloqueadas ? "Nada parado" : <>{muyParadas ? `${muyParadas} sin cambios en 28 días o más` : `Sin cambios en ${d.diasParada} días o más`}<Delta v={d.cambioTotal?.paradas} /></>} />
+      <Total n={bloqueadas} titulo="Bloqueadas" tono={largas ? "error" : undefined} onClick={() => verMotivo("bloqueada")} detalle={!bloqueadas ? "Nada bloqueado" : <>{largas ? `${largas} sin cambios en ${color.bloqueada} días o más` : `Ninguna lleva ${color.bloqueada} días sin cambios`}<Delta v={d.cambioTotal?.bloqueadas} /></>} />
+      <Total n={enAtencion - bloqueadas} titulo="Paradas" tono={muyParadas ? "ambar" : undefined} onClick={() => verMotivo("parada")} detalle={enAtencion === bloqueadas ? "Nada parado" : <>{muyParadas ? `${muyParadas} sin cambios en ${color.parada} días o más` : `Sin cambios en ${d.diasParada} días o más`}<Delta v={d.cambioTotal?.paradas} /></>} />
       <Total n={vencidos} titulo="Riesgos vencidos" tono="error" onClick={() => bajarA("riesgos-semana")} detalle={d.riesgos?.propuestos ? <>{vencidos ? "" : "Ninguno vencido · "}{d.riesgos.propuestos} por aceptar</> : vencidos ? "Con la fecha límite pasada" : "Ninguno vencido"} />
       <Total n={cerradas} titulo="Cerradas en 7 días" onClick={() => bajarA("cerradas-semana")} detalle={`${suma("nuevas")} nuevas`} />
     </div>
     <section className="card stack" style={{ marginBottom: 16 }}>
       <div className="row between">
         <h2 style={{ margin: 0 }}>Mi semana</h2>
+        <div className="row">
+        <button className="btn sm ghost" onClick={() => setAjustar(true)} title="Cuándo avisar con color" aria-label="Cuándo avisar con color"><Settings size={14} /></button>
         <button className="btn sm" onClick={async () => avisar((await copiar(peticion)) ? "Petición copiada: pégala en Claude Desktop" : peticion)}><Copy size={14} /> Copiar para Claude</button>
+        </div>
       </div>
       {d.avisos.map((a) => <div key={a.id} className="aviso-texto muted"><AlertTriangle size={13} style={{ verticalAlign: -2 }} /> <a href={`#/nodo/${a.id}`}>{a.proyecto}</a>: {a.aviso}</div>)}
       {d.porRevisar.length > 0 && <div>Tienes <b>{d.porRevisar.length}</b> cambio(s) para revisar: {d.porRevisar.slice(0, 3).map((c) => <a key={c.id} href={`#/cambios/${c.id}`} style={{ marginRight: 8 }}>{c.titulo}</a>)}</div>}
       {d.proyectos.length > 0 && (
         <div className="tabla-scroll"><table className="tabla">
           <thead><tr><th>Proyecto</th><th>Avance</th><th>Bloqueadas</th><th>Paradas</th><th>Cerradas 7 días</th><th>Nuevas 7 días</th></tr></thead>
-          <tbody>{d.proyectos.map((p) => <tr key={p.id}><td><a href={`#/nodo/${p.id}`}>{p.nombre}</a><div className="muted">foto {fecha(p.sincronizado)}</div></td><td><Avance v={p.avance} /></td><td><Cifra n={p.bloqueadas} largas={p.bloqueadasLargas} tipo="bloqueada" /><Delta v={p.cambio?.bloqueadas} /></td><td><Cifra n={p.paradas} largas={p.paradasLargas} tipo="parada" /><Delta v={p.cambio?.paradas} /></td><td>{p.cerradas}</td><td>{p.nuevas}</td></tr>)}</tbody>
+          <tbody>{d.proyectos.map((p) => <tr key={p.id}><td><a href={`#/nodo/${p.id}`}>{p.nombre}</a><div className="muted">foto {fecha(p.sincronizado)}</div></td><td><Avance v={p.avance} /></td><td><Cifra n={p.bloqueadas} largas={p.bloqueadasLargas} tipo="bloqueada" dias={color.bloqueada} /><Delta v={p.cambio?.bloqueadas} /></td><td><Cifra n={p.paradas} largas={p.paradasLargas} tipo="parada" dias={color.parada} /><Delta v={p.cambio?.paradas} /></td><td>{p.cerradas}</td><td>{p.nuevas}</td></tr>)}</tbody>
         </table></div>
       )}
       {d.riesgos && (d.riesgos.vencidas.length + d.riesgos.sinAccion.length + d.riesgos.propuestos > 0) && (

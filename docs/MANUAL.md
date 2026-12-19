@@ -231,7 +231,8 @@ Lo que Claude haga mientras la app está cerrada queda registrado y lo verás en
 
 ## 6. Primer uso: bienvenida, tutorial y primeros pasos
 
-El menú de la izquierda se puede dejar solo con iconos con la flecha redonda de su borde; Atalaya lo recuerda.
+El menú de la izquierda tiene dos bloques: arriba lo del día a día (Inicio, Cartera, Riesgos, Memoria y las pantallas que
+añadan los plugins, como Microsoft 365) y debajo lo ocasional (Cambios, Actividad, Plugins y Ayuda). Se puede dejar solo con iconos con la flecha redonda de su borde; Atalaya lo recuerda.
 
 ### Apariencia: modo y colores
 
@@ -378,9 +379,12 @@ Es lo primero de **Inicio**. Arriba, cuatro cifras de toda la cartera: **bloquea
 
 | Color | Cuándo |
 |---|---|
-| Rojo en bloqueadas | Alguna lleva 7 días o más sin cambios |
-| Ámbar en paradas | Alguna lleva 28 días o más sin cambios |
+| Rojo en bloqueadas | Alguna lleva 7 días o más sin cambios (se puede cambiar) |
+| Ámbar en paradas | Alguna lleva 28 días o más sin cambios (se puede cambiar) |
 | Rojo en riesgos vencidos | Hay alguno con la fecha límite pasada |
+
+Los 7 y 28 días se cambian con el engranaje de **Mi semana**, o con «cambiar» en el Resumen de una ficha. Valen para toda la
+cartera y se cuentan desde el último cambio de la issue: si alguien la edita, la cuenta vuelve a empezar.
 
 Debajo: avisos (proyectos sin foto o con foto vieja), cambios por revisar, una tabla por proyecto con
 lo cerrado y lo nuevo en 7 días, lo que **se ha bloqueado**, lo que **requiere atención** y lo apuntado en memoria. Sale
@@ -464,7 +468,10 @@ En la pestaña **Issues** de cada proyecto, **Estado en el sistema de gestión**
 tablero…): recuento por estado, novedades desde la foto anterior y cada elemento con su descripción. Es de **solo
 lectura**: desde Atalaya no se actualiza el sistema por esta vía.
 
-- **Agrupar por épica** (marcado de serie) junta cada elemento bajo su épica, con cuántos hay hechos; las subtareas van
+- **Filtrar por estado:** pulsa Por hacer, En curso, Hecho o Cancelado, con cuántos hay de cada uno; «Todas» quita el
+  filtro. También puedes buscar por clave, título o persona.
+- **Agrupar por épica** (marcado de serie) junta cada elemento bajo su épica, con una barra de avance y cuántos hay hechos
+  (lo cancelado no cuenta); las subtareas van
   debajo de su historia. Lo que no cuelga de ninguna queda en «Sin épica».
 - **Sincronizar ahora** la trae entera en el momento.
 - Las sincronizaciones automáticas traen solo lo cambiado desde la anterior, y una vez al día la foto entera. Hasta esa

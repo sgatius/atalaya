@@ -6,6 +6,7 @@ import * as espejo from "./espejo.mjs";
 import * as memoria from "./memoria.mjs";
 import * as cambios from "./cambios.mjs";
 import * as raid from "./raid.mjs";
+import { diasColor } from "./app-auto.mjs";
 import { BLOQUEADA, calcular, evolucion, porPersona } from "./metricas.mjs";
 
 const DIA = 864e5;
@@ -35,7 +36,7 @@ export function miSemana(root = ROOT, ahora = Date.now()) {
       else if (x.que.includes("→")) cambiosEstado.push(item);
     }
   }
-  const m = calcular(fotos, ahora);
+  const m = calcular(fotos, ahora, diasColor(root));
   const deSemana = (campo, extra = () => true) => fotos.flatMap((p) => p.elementos.filter((e) => e.tipo !== "epica" && reciente(e[campo]) && extra(e))
     .map((e) => ({ id: p.id, proyecto: p.nombre, clave: e.clave, titulo: e.titulo, url: e.url, cuando: e[campo], responsable: e.responsable?.nombre ?? null })))
     .sort((a, b) => b.cuando.localeCompare(a.cuando));
@@ -58,7 +59,7 @@ export function miSemana(root = ROOT, ahora = Date.now()) {
     sinAccion: registro.filter((e) => e.sinAccion && !e.vencida),
   };
   return {
-    riesgos, desde: new Date(desde).toISOString(), diasParada: m.diasParada, cambioTotal: ev.cambioTotal, proyectos: porProyecto, atencion: m.atencion, porPersona: porPersona(m.atencion),
+    riesgos, desde: new Date(desde).toISOString(), diasParada: m.diasParada, diasColor: m.diasColor, cambioTotal: ev.cambioTotal, proyectos: porProyecto, atencion: m.atencion, porPersona: porPersona(m.atencion),
     bloqueosNuevos, cambiosEstado, cerradas, nuevas, notas, porRevisar, avisos,
   };
 }
