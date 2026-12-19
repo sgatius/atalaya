@@ -1,5 +1,5 @@
 /* Visor Markdown (0.11.0): estilos de la clase .md del dashboard (dashboard/src/styles.css) adaptados a los tokens
-   --nx-* de ui-kit.css (tema claro/oscuro por prefers-color-scheme). */
+   --nx-* de ui-kit.css (tema claro/oscuro por color-scheme). */
 .md-doc { padding: 18px 24px; max-width: 980px; margin: 0 auto; font-family: var(--nx-font); font-size: 14px; line-height: 1.62; color: var(--nx-text); overflow-wrap: anywhere; }
 .md-doc h1, .md-doc h2, .md-doc h3, .md-doc h4, .md-doc h5, .md-doc h6 { line-height: 1.25; margin: 1.3em 0 .5em; color: var(--nx-text); }
 .md-doc > :first-child { margin-top: 0; }

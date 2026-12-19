@@ -1,7 +1,8 @@
 import { aHtml } from "../Markdown";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, ExternalLink, Link2, Loader2, MonitorPlay, Pencil, Plug, Plus, Power, RefreshCw, Settings, Trash2, Zap } from "lucide-react";
 import { api, type Campo, type Conexion, type Conexiones, type Market, type Plugin } from "../api";
+import { enviarTema, useTemaEnMarco } from "../tema";
 import { Confirmar, ir, Modal, useAviso, useCarga } from "../ui";
 
 const ESTADO: Record<Plugin["status"], [string, string]> = {
@@ -178,6 +179,8 @@ export function PantallaPlugin({ id, titulo, desdeMenu }: { id: string; titulo?:
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const marco = useRef<HTMLIFrameElement>(null);
+  useTemaEnMarco(marco, url);
   useEffect(() => {
     setUrl(null); setError(null);
     api<{ url: string }>(`/api/plugins/${id}/ui`, { method: "POST" }).then((r) => setUrl(r.url)).catch((e) => setError(e.message));
@@ -192,7 +195,7 @@ export function PantallaPlugin({ id, titulo, desdeMenu }: { id: string; titulo?:
         {url && <a className="btn sm" href={url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> En otra pestaña</a>}
       </div>
       {error ? <div className="card error" style={{ margin: 20 }}>{error}<p className="muted">Comprueba en Plugins que el plugin está activo y configurado.</p></div>
-        : url ? <iframe key={url + vuelta} src={url} title={titulo ?? id} />
+        : url ? <iframe ref={marco} onLoad={(e) => { e.currentTarget.dataset.listo = "1"; enviarTema(e.currentTarget, url); }} key={url + vuelta} src={url} title={titulo ?? id} />
         : <div className="empty"><Loader2 className="spin" /> Arrancando la pantalla…</div>}
     </div>
   );

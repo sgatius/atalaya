@@ -233,6 +233,21 @@ Lo que Claude haga mientras la app está cerrada queda registrado y lo verás en
 
 El menú de la izquierda se puede dejar solo con iconos con la flecha redonda de su borde; Atalaya lo recuerda.
 
+### Apariencia: modo y colores
+
+En **Apariencia**, abajo en el menú, eliges el modo (**Claro**, **Oscuro** o **Como el equipo**, que sigue a Windows) y los
+colores de cada uno:
+
+| Modo | Colores |
+|---|---|
+| Claro | Niebla, Cielo, Salvia, Arena y Papel |
+| Oscuro | Grafito, Medianoche, Bosque, Brasa y Carbón |
+
+- El cambio se ve al momento y cada modo recuerda sus colores. Se guarda en ese navegador.
+- Verde, ámbar y rojo significan lo mismo en todos, y los gráficos no cambian de color.
+- Las pantallas de Jira, Microsoft 365 y Notas usan los mismos colores si el plugin está actualizado. Excalidraw tiene su propio
+  modo claro u oscuro.
+
 La primera vez que abres Atalaya aparece una **bienvenida** con dos opciones.
 
 **El tutorial** (Ayuda → Tutorial) tiene doce lecciones cortas con un diagrama animado:
@@ -358,7 +373,16 @@ entero.
 
 ### Mi semana
 
-Es lo primero de **Inicio**: avisos (proyectos sin foto o con foto vieja), cambios por revisar, una tabla por proyecto con
+Es lo primero de **Inicio**. Arriba, cuatro cifras de toda la cartera: **bloqueadas**, **paradas**, **riesgos vencidos** y
+**cerradas en 7 días**. Pulsa una para ir a su lista. El color solo aparece cuando algo pide atención:
+
+| Color | Cuándo |
+|---|---|
+| Rojo en bloqueadas | Alguna lleva 7 días o más sin cambios |
+| Ámbar en paradas | Alguna lleva 28 días o más sin cambios |
+| Rojo en riesgos vencidos | Hay alguno con la fecha límite pasada |
+
+Debajo: avisos (proyectos sin foto o con foto vieja), cambios por revisar, una tabla por proyecto con
 lo cerrado y lo nuevo en 7 días, lo que **se ha bloqueado**, lo que **requiere atención** y lo apuntado en memoria. Sale
 de las fotos del espejo. «Copiar para Claude» copia la petición para que te lo priorice.
 
@@ -373,7 +397,7 @@ sistema de gestión y la sincronización), **Seguimiento** (riesgos, actas y mem
 ámbito de trabajo y, en un grupo, su contenido).
 
 El **Resumen**, calculado sobre las fotos del espejo de sus proyectos, muestra: una **comparativa por proyecto**
-(avance, story points, bloqueadas, en revisión, paradas, cerradas y nuevas en 4 semanas), **qué requiere atención**, el
+(avance con su barra, story points, bloqueadas, en revisión, paradas, cerradas y nuevas en 4 semanas), **qué requiere atención**, el
 **ritmo** de 12 semanas (creadas y cerradas) y el **avance por épica**. No cuentan las épicas ni lo descartado;
 «bloqueada» es un estado o etiqueta de bloqueo y «parada», en curso sin cambios en 14 días.
 

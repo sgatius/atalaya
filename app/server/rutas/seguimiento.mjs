@@ -83,8 +83,9 @@ export function rutasSeguimiento({ ruta, root, memo }) {
   ruta("GET", "/api/semana", () => memo("semana", () => {
     const s = miSemana(root);
     // Se envía lo que la pantalla enseña, con los totales
-    const totales = { bloqueadas: s.atencion.filter((x) => x.motivo === "bloqueada").length, atencion: s.atencion.length, bloqueosNuevos: s.bloqueosNuevos.length, cambiosEstado: s.cambiosEstado.length, cerradas: s.cerradas.length, nuevas: s.nuevas.length };
-    return { ...s, totales, atencion: s.atencion.slice(0, 150), bloqueosNuevos: s.bloqueosNuevos.slice(0, 30), cambiosEstado: s.cambiosEstado.slice(0, 30), cerradas: s.cerradas.slice(0, 30), nuevas: s.nuevas.slice(0, 30) };
+    const de = (motivo) => s.atencion.filter((x) => x.motivo === motivo);
+    const totales = { bloqueadas: de("bloqueada").length, atencion: s.atencion.length, bloqueosNuevos: s.bloqueosNuevos.length, cambiosEstado: s.cambiosEstado.length, cerradas: s.cerradas.length, nuevas: s.nuevas.length };
+    return { ...s, totales, atencion: [...de("bloqueada").slice(0, 100), ...de("parada").slice(0, 100)], bloqueosNuevos: s.bloqueosNuevos.slice(0, 30), cambiosEstado: s.cambiosEstado.slice(0, 30), cerradas: s.cerradas.slice(0, 30), nuevas: s.nuevas.slice(0, 30) };
   }));
   ruta("GET", "/api/memoria", () => {
     const arbol = cartera.cargar(root);

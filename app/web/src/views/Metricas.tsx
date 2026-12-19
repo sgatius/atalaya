@@ -3,10 +3,10 @@ import { useRefresco } from "../refresco";
 import { useState } from "react";
 import { api, fecha } from "../api";
 import { useCarga } from "../ui";
-import PorPersona, { type Persona } from "./PorPersona";
-import Evoluciones, { Delta, type Cambio, type Evolucion } from "./Evolucion";
+import PorPersona, { contar, type Persona } from "./PorPersona";
+import Evoluciones, { Avance, Cifra, Delta, type Cambio, type Evolucion } from "./Evolucion";
 
-type Fila = { total: number; hechas: number; avance: number | null; bloqueadas: number; enRevision: number; paradas: number; cerradas28: number; nuevas28: number; puntos: number; puntosHechos: number; conPuntos: number; avancePuntos: number | null };
+type Fila = { total: number; hechas: number; avance: number | null; bloqueadas: number; enRevision: number; paradas: number; bloqueadasLargas?: number; paradasLargas?: number; cerradas28: number; nuevas28: number; puntos: number; puntosHechos: number; conPuntos: number; avancePuntos: number | null };
 type Datos = {
   porPersona?: Persona[]; diasParada: number; evolucion: Evolucion; total: Fila; atencionTotal?: { bloqueada: number; parada: number }; sinFoto: string[];
   proyectos: (Fila & { id: string; nombre: string; sincronizado: string })[];
@@ -27,7 +27,7 @@ function Ritmo({ semanas }: { semanas: Datos["ritmo"] }) {
     <>
       <div className="row leyenda"><span><i className="serie-creadas" /> Creadas</span><span><i className="serie-cerradas" /> Cerradas</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="ritmo" role="img" aria-label="Elementos creados y cerrados por semana">
-        {[0, 0.5, 1].map((f) => <g key={f}><line x1={izq} x2={W} y1={base - f * alto} y2={base - f * alto} stroke="var(--border)" /><text x={izq - 6} y={base - f * alto + 4} textAnchor="end">{Math.round(f * tope)}</text></g>)}
+        {[0, 0.5, 1].map((f) => <g key={f}><line x1={izq} x2={W} y1={base - f * alto} y2={base - f * alto} stroke="var(--line)" /><text x={izq - 6} y={base - f * alto + 4} textAnchor="end">{Math.round(f * tope)}</text></g>)}
         {semanas.map((s, i) => {
           const x = izq + i * paso + paso / 2;
           return (
@@ -62,9 +62,9 @@ export default function Metricas({ id, proyecto }: { id: string; proyecto?: bool
   const cambioDe = (pid: string) => d.evolucion.cambios.find((c) => c.id === pid)?.cambio ?? null;
   const columnas = (f: Fila, c: Cambio) => (
     <>
-      <td><Pct v={f.avance} /> <span className="muted">({f.hechas}/{f.total})</span></td>
-      {hayPuntos && <td><Pct v={f.avancePuntos} /> <span className="muted">({f.puntosHechos}/{f.puntos})</span></td>}
-      <td>{f.bloqueadas}<Delta v={c?.bloqueadas} /></td><td>{f.enRevision}<Delta v={c?.enRevision} /></td><td>{f.paradas}<Delta v={c?.paradas} /></td><td>{f.cerradas28}</td><td>{f.nuevas28}</td>
+      <td><Avance v={f.avance} detalle={`${f.hechas}/${f.total}`} /></td>
+      {hayPuntos && <td><Avance v={f.avancePuntos} detalle={`${f.puntosHechos}/${f.puntos}`} /></td>}
+      <td><Cifra n={f.bloqueadas} largas={f.bloqueadasLargas} tipo="bloqueada" /><Delta v={c?.bloqueadas} /></td><td>{f.enRevision}<Delta v={c?.enRevision} /></td><td><Cifra n={f.paradas} largas={f.paradasLargas} tipo="parada" /><Delta v={c?.paradas} /></td><td>{f.cerradas28}</td><td>{f.nuevas28}</td>
     </>
   );
   const atencion = d.atencion.filter((a) => (!motivo || a.motivo === motivo) && (persona === undefined || a.responsable === persona));
@@ -81,7 +81,7 @@ export default function Metricas({ id, proyecto }: { id: string; proyecto?: bool
             </tbody>
           </table>
         </div>
-        <p className="muted">Sin contar épicas ni descartadas. «Parada»: en curso o en revisión, sin cambios en {d.diasParada} días o más. Entre paréntesis, la diferencia con hace una semana (aparece cuando hay foto de entonces).
+        <p className="muted">Sin contar épicas ni descartadas. «Parada»: en curso o en revisión, sin cambios en {d.diasParada} días o más. En rojo, si alguna bloqueada lleva 7 días o más sin cambios; en ámbar, si alguna parada lleva 28 o más. Entre paréntesis, la diferencia con hace una semana (aparece cuando hay foto de entonces).
           {hayPuntos ? ` ${d.total.conPuntos} de ${d.total.total} tienen story points.` : " Ninguna tiene story points en la foto: sincroniza de nuevo para traerlos."}
           {d.sinFoto.length ? ` Sin foto, no incluidos: ${d.sinFoto.join(", ")}.` : ""}</p>
       </section>
@@ -89,7 +89,7 @@ export default function Metricas({ id, proyecto }: { id: string; proyecto?: bool
         <div className="row between"><h2>Requiere atención ({d.atencionTotal ? d.atencionTotal.bloqueada + d.atencionTotal.parada : d.atencion.length})</h2>
           <div className="row">{["bloqueada", "parada"].map((m) => <button key={m} className={`btn sm${motivo === m ? " primary" : ""}`} onClick={() => { setMotivo(motivo === m ? "" : m); setVer(15); }}>{m === "bloqueada" ? "Bloqueadas" : "Paradas"}: {d.atencionTotal?.[m as "bloqueada" | "parada"] ?? d.atencion.filter((a) => a.motivo === m).length}</button>)}</div>
         </div>
-        <PorPersona datos={d.porPersona} elegida={persona} onElegir={(p) => { setPersona(p); setVer(15); }} />
+        <PorPersona datos={motivo ? contar(d.atencion.filter((a) => a.motivo === motivo)) : d.porPersona} elegida={persona} onElegir={(p) => { setPersona(p); setVer(15); }} />
         {atencion.length ? (
           <div className="tabla-scroll"><table className="tabla">
             <thead><tr><th>Issue</th><th>Proyecto</th><th>Motivo</th><th>Asignada a</th><th>Días sin cambios</th></tr></thead>

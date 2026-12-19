@@ -105,7 +105,7 @@ export const LECCIONES: Leccion[] = [
       { id: "informe", texto: "Informe de estado\nWord · PDF · correo", x: 56, y: 58, w: 32, h: 28, desde: 4 },
     ],
     pasos: [
-      { foco: "semana", texto: "Lo primero de Inicio es Mi semana: avisos, una línea por proyecto con lo cerrado y lo nuevo en 7 días, lo que se ha bloqueado y lo apuntado en memoria." },
+      { foco: "semana", texto: "Lo primero de Inicio es Mi semana: cuatro cifras (bloqueadas, paradas, riesgos vencidos y cerradas) que llevan a su lista al pulsarlas. El color solo sale cuando algo lleva demasiado tiempo sin moverse o ha vencido. Debajo, avisos, una línea por proyecto con lo cerrado y lo nuevo en 7 días, lo que se ha bloqueado y lo apuntado en memoria." },
       { foco: "grupo", texto: "En la pestaña «Resumen» de un grupo comparas sus proyectos: avance (en elementos y en story points), bloqueadas, en revisión, paradas, ritmo semanal y avance por épica." },
       { foco: "atencion", texto: "«Bloqueada» es un estado o etiqueta de bloqueo. «Parada» es algo en curso o en revisión sin cambios en 14 días o más. Ambas salen con su persona asignada y los días, y puedes filtrarlas por persona." },
       { foco: "evolucion", texto: "Cada sincronización guarda las cifras del día. Con una semana de historial verás la diferencia entre paréntesis y las líneas de bloqueadas, revisión y paradas empezarán a dibujarse." },
@@ -222,6 +222,7 @@ export const LECCIONES: Leccion[] = [
       { foco: "sesiones", texto: "En Sesiones eliges una sesión de la pestaña Code y ves la conversación entera con todo lo que hizo Claude, en orden." },
       { foco: "errores", texto: "Si algo falla (por ejemplo, ha caducado la sesión con tu sistema de gestión) se ve en rojo con el motivo. Suele bastar con volver a iniciar sesión (en Jira, desde su pantalla)." },
       { foco: "inicio", texto: "En Inicio tienes siempre lo último que ha pasado, junto a Mi semana y tu cartera." },
+      { foco: "inicio", texto: "Y si quieres la app a tu gusto, abre «Apariencia», abajo en el menú: modo claro, oscuro o como tu equipo, y cinco colores para cada uno." },
     ],
   },
   {

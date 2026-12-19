@@ -2,6 +2,9 @@
 // Las épicas no cuentan como trabajo: agrupan. Sin estimaciones, todo se mide en número de elementos.
 const DIA = 864e5;
 export const DIAS_PARADA = 14;
+// A partir de aquí se marcan en color: lo que lleva demasiado sin moverse
+export const DIAS_BLOQUEO_LARGO = 7;
+export const DIAS_PARADA_LARGA = 28;
 const SEMANAS = 12;
 // Por el nombre del estado o la etiqueta. «Desbloqueada» no está bloqueada y «Previsto» no está en revisión.
 export const BLOQUEADA = /(?<!un|des)(block|bloque)|imped/i;
@@ -24,6 +27,8 @@ function fila(elementos, ahora) {
     total: vivas.length, hechas: hechas.length, avance: pct(hechas.length, vivas.length),
     bloqueadas: vivas.filter(bloqueada).length, enRevision: vivas.filter((e) => abierta(e) && REVISION.test(e.estadoNativo || "")).length,
     paradas: vivas.filter((e) => parada(e, ahora)).length,
+    bloqueadasLargas: vivas.filter((e) => bloqueada(e) && diasSin(e, ahora) >= DIAS_BLOQUEO_LARGO).length,
+    paradasLargas: vivas.filter((e) => parada(e, ahora) && diasSin(e, ahora) >= DIAS_PARADA_LARGA).length,
     cerradas28: hechas.filter((e) => reciente(e.resuelto, ahora)).length, nuevas28: trabajo.filter((e) => reciente(e.creado, ahora)).length,
     puntos: puntos(conPuntos), puntosHechos: puntos(conPuntos.filter((e) => e.estado === "hecho")), conPuntos: conPuntos.length,
     avancePuntos: pct(puntos(conPuntos.filter((e) => e.estado === "hecho")), puntos(conPuntos)),

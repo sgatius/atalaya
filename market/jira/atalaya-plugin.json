@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "jira",
   "name": "Jira",
-  "version": "2.27.1",
+  "version": "2.28.0",
   "description": "Gestiona tu Jira sin salir de Atalaya: conéctate con tu SSO (o pegando la cookie de sesión), descarga épicas, historias y tareas como Markdown, edítalas y sincronízalas de vuelta con previsualización de cambios, y trabaja el backlog y el tablero de sprint desde la pantalla del plugin. Los agentes también pueden buscar, crear, comentar, asignar y mover issues.",
   "author": {
     "name": "Equipo Atalaya"

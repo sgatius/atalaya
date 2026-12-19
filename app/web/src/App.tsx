@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Activity, Brain, ShieldAlert, GitPullRequest, BookOpen, FolderTree, Home, Moon, ChevronLeft, LayoutGrid, Plug, Sun } from "lucide-react";
+import { Activity, Brain, ShieldAlert, GitPullRequest, BookOpen, FolderTree, Home, ChevronLeft, LayoutGrid, Palette, Plug } from "lucide-react";
 import { api, type Estado } from "./api";
 import { ir, useCarga, useRuta } from "./ui";
+import Apariencia from "./Apariencia";
 import AvisoActualizacion from "./AvisoActualizacion";
 import Inicio from "./views/Inicio";
 import CarteraView from "./views/Cartera";
@@ -19,13 +20,6 @@ const Memoria = lazy(() => import("./views/Memoria"));
 const leerLS = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const guardarLS = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 
-function useModo() {
-  const sistema = window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  const [modo, setModo] = useState<string>(leerLS("atalaya.modo") || sistema);
-  useEffect(() => { document.documentElement.dataset.mode = modo; guardarLS("atalaya.modo", modo); }, [modo]);
-  return [modo, () => setModo(modo === "dark" ? "light" : "dark")] as const;
-}
-
 const NAV = [
   { id: "inicio", texto: "Inicio", icono: Home },
   { id: "cartera", texto: "Cartera", icono: FolderTree },
@@ -39,7 +33,7 @@ const NAV = [
 
 export default function App() {
   const ruta = useRuta();
-  const [modo, cambiarModo] = useModo();
+  const [apariencia, setApariencia] = useState(false);
   const estado = useCarga(() => api<Estado>("/api/estado"));
   // El menú se puede dejar solo con iconos; se recuerda
   const [contraido, setContraido] = useState(() => leerLS("atalaya.menu") === "contraido");
@@ -96,7 +90,7 @@ export default function App() {
           </a>
         ))}
         <div className="foot">
-          <button className="btn ghost sm" onClick={cambiarModo} title={modo === "dark" ? "Modo claro" : "Modo oscuro"} aria-label={modo === "dark" ? "Modo claro" : "Modo oscuro"}>{modo === "dark" ? <Sun size={14} /> : <Moon size={14} />} <span className="texto">Modo {modo === "dark" ? "claro" : "oscuro"}</span></button>
+          <button className="btn ghost sm" onClick={() => setApariencia(true)} title="Apariencia" aria-label="Apariencia"><Palette size={14} /> <span className="texto">Apariencia</span></button>
           <span className="texto" title={estado.datos?.raiz}>Carpeta: {estado.datos?.raiz.split(/[\\/]/).slice(-2).join("\\") ?? "…"}</span>
         </div>
       </aside>
@@ -105,6 +99,7 @@ export default function App() {
         {!bienvenida && ruta[2] !== "pantalla" && seccion !== "app" && <Sesiones />}
         <Suspense fallback={<div className="empty">Cargando…</div>}>{vista}</Suspense>
       </main>
+      {apariencia && <Apariencia onClose={() => setApariencia(false)} />}
       {bienvenida && seccion === "inicio" && <Bienvenida onClose={cerrarBienvenida} />}
     </div>
   );

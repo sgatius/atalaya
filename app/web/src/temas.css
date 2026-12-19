@@ -1,0 +1,71 @@
+/* Temas de color. Cada modo (claro u oscuro) tiene sus paletas; [data-mode] y [data-tema] van en <html>, y también en
+   las muestras del selector, que así se pintan con los colores de verdad. Para añadir una paleta: un bloque aquí y su
+   entrada en tema.ts. tools/test/temas.test.mjs comprueba que el contraste llega a AA (4,5:1). */
+
+/* ---------- oscuras ---------- */
+:root, [data-mode="dark"] {
+  --bg: #0d0f14; --surface-solid: #1a1d25; --text: #e6e9f2; --text-2: #aab1c4; --muted: #8b93a8;
+  --accent: #8fb0ff; --accent-ink: #0d1424; --halo: #73daca; --grupo: #bb9af7;
+}
+[data-mode="dark"][data-tema="medianoche"] {
+  --bg: #070d1a; --surface-solid: #111d35; --text: #e4ecfa; --text-2: #a9b8d3; --muted: #8797b5;
+  --accent: #5cb8ff; --accent-ink: #04121f; --halo: #7c6cff; --grupo: #b3a1ff;
+}
+[data-mode="dark"][data-tema="bosque"] {
+  --bg: #0a110e; --surface-solid: #16211c; --text: #e3ece7; --text-2: #a8b9b0; --muted: #87998f;
+  --accent: #6fd6a3; --accent-ink: #06170f; --halo: #5fb3c9; --grupo: #c3a6f0;
+}
+[data-mode="dark"][data-tema="brasa"] {
+  --bg: #140f0c; --surface-solid: #241c17; --text: #f0e8e1; --text-2: #c2b3a7; --muted: #a39285;
+  --accent: #ffab70; --accent-ink: #241204; --halo: #e0708a; --grupo: #d0a5e8;
+}
+[data-mode="dark"][data-tema="carbon"] {
+  --bg: #0f0f10; --surface-solid: #1d1d1f; --text: #ededee; --text-2: #b4b4b8; --muted: #95959a;
+  --accent: #d9d9de; --accent-ink: #151517; --halo: #8a8a90; --grupo: #c0b2dc;
+}
+
+/* ---------- claras ---------- */
+[data-mode="light"] {
+  --bg: #e9ecf2; --surface-solid: #f6f7fa; --text: #1d2230; --text-2: #4a5268; --muted: #596175;
+  --accent: #3157cc; --accent-ink: #ffffff; --halo: #1a9e8a; --grupo: #7144c9;
+}
+[data-mode="light"][data-tema="cielo"] {
+  --bg: #e4eff7; --surface-solid: #f5fafd; --text: #15273a; --text-2: #3d546a; --muted: #50667b;
+  --accent: #0a629c; --accent-ink: #ffffff; --halo: #5a6fd8; --grupo: #6847bd;
+}
+[data-mode="light"][data-tema="salvia"] {
+  --bg: #e6eee7; --surface-solid: #f6faf6; --text: #1a2921; --text-2: #42564a; --muted: #53675b;
+  --accent: #1c6b4a; --accent-ink: #ffffff; --halo: #2f8a9a; --grupo: #71479f;
+}
+[data-mode="light"][data-tema="arena"] {
+  --bg: #f1ebe1; --surface-solid: #fcf9f4; --text: #2b231a; --text-2: #594c3e; --muted: #6a5d4e;
+  --accent: #934a19; --accent-ink: #ffffff; --halo: #c25a6a; --grupo: #7a4595;
+}
+[data-mode="light"][data-tema="papel"] {
+  --bg: #f4f4f5; --surface-solid: #ffffff; --text: #18181b; --text-2: #45454b; --muted: #5f5f67;
+  --accent: #2c2c31; --accent-ink: #ffffff; --halo: #9a9aa2; --grupo: #664b97;
+}
+
+/* ---------- comunes de cada modo: el significado de verde, ámbar, rojo y las series no cambia con la paleta ---------- */
+:root, [data-mode="dark"] {
+  --ok: #73daca; --ok-ink: #0d1a17; --warn: #e0af68; --err: #f7768e; --err-ink: #2a0a10;
+  --serie-creadas: #3987e5; --serie-cerradas: #d95926; --serie-3: #199e70;
+  --surface: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+  --shadow: 0 18px 50px -12px rgba(0, 0, 0, .65), 0 2px 6px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+[data-mode="light"] {
+  --ok: #0c6b5c; --ok-ink: #ffffff; --warn: #85540a; --err: #b92c47; --err-ink: #ffffff;
+  --serie-creadas: #2a78d6; --serie-cerradas: #eb6834; --serie-3: #12805c;
+  --surface: color-mix(in srgb, #ffffff 72%, transparent);
+  --shadow: 0 14px 32px -18px color-mix(in srgb, var(--text) 32%, transparent), 0 1px 3px color-mix(in srgb, var(--text) 10%, transparent);
+  color-scheme: light;
+}
+/* Derivados: se calculan donde está la paleta, también en las muestras */
+:root, [data-mode] {
+  --line: color-mix(in srgb, var(--text) 9%, transparent);
+  --line-2: color-mix(in srgb, var(--text) 16%, transparent);
+  --surface-2: color-mix(in srgb, var(--text) 4%, transparent);
+  --bg-glow-1: color-mix(in srgb, var(--accent) 14%, transparent);
+  --bg-glow-2: color-mix(in srgb, var(--halo) 9%, transparent);
+}

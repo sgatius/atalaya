@@ -2,6 +2,16 @@
 
 Cada versión publicada, de la más nueva a la más antigua. El formato de versión es `MAYOR.MENOR.PARCHE`.
 
+## Sin publicar
+
+- **Apariencia**: cinco paletas para el modo claro y cinco para el oscuro, y la opción de seguir el modo del equipo.
+- **Inicio**: cuatro cifras arriba (bloqueadas, paradas, riesgos vencidos y cerradas en 7 días) que llevan a su lista.
+- El avance se ve con una barra, y las bloqueadas y paradas salen en color solo si alguna lleva demasiado sin cambios.
+- Las pantallas de Jira (2.28.0), Microsoft 365 (0.15.0) y Notas (0.3.0) usan los colores de la app; hay que actualizarlas
+  desde Plugins.
+- Más contraste en avisos y etiquetas del modo claro.
+- Corregido: faltaban las líneas de las tablas y los gráficos, y las tarjetas en cuadrícula salían desalineadas.
+
 ## 0.3.0 — 2026-12-19
 
 - Menú lateral contraíble, con transición.

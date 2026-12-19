@@ -89,6 +89,16 @@ function hydrateIcons(root = document) {
 
 // ── Tema: respeta el del dashboard (?mode=&theme= o postMessage) y si no, el del sistema ─
 
+// Colores de la paleta elegida en Atalaya (mismos nombres de variable que aquí)
+function applyColors(colores) {
+  for (const k of ["bg", "surface-solid", "text", "text-2", "muted", "accent", "ok", "warn", "err"]) {
+    if (/^#[0-9a-f]{6}$/i.test(colores?.[k])) document.documentElement.style.setProperty(`--${k}`, colores[k]);
+  }
+  if (/^#[0-9a-f]{6}$/i.test(colores?.accent)) {
+    document.documentElement.style.setProperty("--accent-2", colores.accent);
+    document.documentElement.style.setProperty("--bg-glow-1", `color-mix(in srgb, ${colores.accent} 14%, transparent)`);
+  }
+}
 function applyTheme(mode, theme) {
   const root = document.documentElement;
   if (mode === "dark" || mode === "light") root.dataset.mode = mode;
@@ -103,7 +113,9 @@ function initTheme() {
   addEventListener("message", (e) => {
     const d = e.data;
     if (!d || typeof d !== "object" || !/^atalaya[:-]theme$/.test(String(d.type))) return;
+    if (e.source !== window.parent) return;
     applyTheme(d.mode, d.theme);
+    applyColors(d.colores);
     store.set("mode", d.mode || null);
     store.set("theme", d.theme || null);
   });

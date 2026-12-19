@@ -1,6 +1,6 @@
 {
   "name": "atalaya-plugin-jira",
-  "version": "2.27.1",
+  "version": "2.28.0",
   "description": "Servidor MCP de Atalaya para Jira (Atlassian Cloud) - Conexión por SSO o cookie tenant.session.token",
   "main": "dist/index.js",
   "type": "module",

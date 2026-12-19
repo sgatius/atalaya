@@ -44,7 +44,7 @@ export function miSemana(root = ROOT, ahora = Date.now()) {
   const ev = evolucion(fotos, ahora);
   const porProyecto = m.proyectos.map((p) => ({
     cambio: ev.cambios.find((c) => c.id === p.id)?.cambio ?? null,
-    id: p.id, nombre: p.nombre, sincronizado: p.sincronizado, avance: p.avance, bloqueadas: p.bloqueadas, paradas: p.paradas,
+    id: p.id, nombre: p.nombre, sincronizado: p.sincronizado, avance: p.avance, bloqueadas: p.bloqueadas, paradas: p.paradas, bloqueadasLargas: p.bloqueadasLargas, paradasLargas: p.paradasLargas,
     cerradas: cerradas.filter((x) => x.id === p.id).length, nuevas: nuevas.filter((x) => x.id === p.id).length,
   }));
   const notas = nodos.flatMap((n) => memoria.listar(root, n).filter((x) => Date.parse(x.fecha) >= desde - DIA).map((x) => ({ id: n.id, de: n.nombre, fecha: x.fecha, titulo: x.titulo })))
@@ -58,7 +58,7 @@ export function miSemana(root = ROOT, ahora = Date.now()) {
     sinAccion: registro.filter((e) => e.sinAccion && !e.vencida),
   };
   return {
-    riesgos, desde: new Date(desde).toISOString(), diasParada: m.diasParada, proyectos: porProyecto, atencion: m.atencion, porPersona: porPersona(m.atencion),
+    riesgos, desde: new Date(desde).toISOString(), diasParada: m.diasParada, cambioTotal: ev.cambioTotal, proyectos: porProyecto, atencion: m.atencion, porPersona: porPersona(m.atencion),
     bloqueosNuevos, cambiosEstado, cerradas, nuevas, notas, porRevisar, avisos,
   };
 }

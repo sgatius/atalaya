@@ -383,7 +383,7 @@ function Detalle({ id, pestana, onEditar, onNuevo, contexto, onActivar, onElimin
       </nav>
       {tab === "resumen" && (
         <>
-          {(!a || a.incompleto || (f.sistema && !f.sistema.listo)) && <div className="card aviso-texto"><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> {a?.incompleto ?? f.sistema?.aviso ?? "Sin ámbito de trabajo"}. <a href={`#/nodo/${f.id}/configuracion`}>Ver configuración</a></div>}
+          {(!a || a.incompleto || (f.sistema && !f.sistema.listo)) && <div className="card aviso-texto"><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> {(a?.incompleto ?? f.sistema?.aviso ?? "Sin ámbito de trabajo").replace(/\.$/, "")}. <a href={`#/nodo/${f.id}/configuracion`}>Ver configuración</a></div>}
           <Metricas id={f.id} proyecto={f.tipo === "proyecto"} />
         </>
       )}
@@ -425,7 +425,7 @@ function Detalle({ id, pestana, onEditar, onNuevo, contexto, onActivar, onElimin
                   Claude lo usa cuando le preguntas por este {f.tipo}, sin que tengas que decirle dónde buscar.
                 </p>
               </>
-            ) : <p className="muted"><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> {a?.incompleto ?? "Sin ámbito"}. Edita el {f.tipo} para completarlo.</p>}
+            ) : <p className="muted"><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> {(a?.incompleto ?? "Sin ámbito").replace(/\.$/, "")}. Edita el {f.tipo} para completarlo.</p>}
             {f.sistema && !f.sistema.listo && <p className="error" style={{ marginTop: 8 }}>{f.sistema.aviso} <a href="#/plugins">Ir a Plugins</a></p>}
             {f.catalogoCampos && <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>Catálogo de campos personalizados: <span className="mono">{f.catalogoCampos.fichero}</span> ({f.catalogoCampos.campos} campos{f.catalogoCampos.actualizado ? `, revisado el ${f.catalogoCampos.actualizado}` : ""}). Claude traduce con él los valores que le dices por su nombre.</p>}
           </section>

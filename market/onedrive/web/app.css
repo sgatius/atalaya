@@ -1,18 +1,10 @@
 :root {
   color-scheme: light dark;
-  --bg: #ffffff; --bg2: #f6f7f9; --fg: #1f2328; --muted: #656d76; --line: #d8dee4; --hover: #eef3fb;
-  --accent: #0f6cbd; --accent-fg: #fff; --warn: #b35900; --err: #c4314b;
-  --folder: #e8a93a; --word: #185abd; --excel: #107c41; --ppt: #c43e1c; --pdf: #d13438; --img: #8a5cd1;
-  --vid: #c239b3; --zip: #8a6d3b; --code: #3a7d7c; --txt: #6b7280; --site: #0f6cbd; --lib: #2b88d8;
+  --bg: light-dark(#ffffff, #16181d); --bg2: light-dark(#f6f7f9, #1e2128); --fg: light-dark(#1f2328, #e6e8eb); --muted: light-dark(#656d76, #9aa3ad); --line: color-mix(in srgb, var(--fg) 15%, transparent); --hover: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  --accent: light-dark(#0f6cbd, #4aa3ff); --accent-fg: light-dark(#fff, #0b1220); --warn: light-dark(#b35900, #f0a050); --err: light-dark(#c4314b, #ff6b81);
+  --folder: light-dark(#e8a93a, #f2bd55); --word: light-dark(#185abd, #5b9bff); --excel: light-dark(#107c41, #3ccf7a); --ppt: light-dark(#c43e1c, #ff8a5c); --pdf: light-dark(#d13438, #ff6b6b); --img: light-dark(#8a5cd1, #b794f6);
+  --vid: light-dark(#c239b3, #f07ad8); --zip: light-dark(#8a6d3b, #c9a96e); --code: light-dark(#3a7d7c, #5fc1bf); --txt: light-dark(#6b7280, #a0a8b3); --site: light-dark(#0f6cbd, #4aa3ff); --lib: light-dark(#2b88d8, #6bb6ff);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181d; --bg2: #1e2128; --fg: #e6e8eb; --muted: #9aa3ad; --line: #30343c; --hover: #232a36;
-    --accent: #4aa3ff; --accent-fg: #0b1220; --warn: #f0a050; --err: #ff6b81;
-    --folder: #f2bd55; --word: #5b9bff; --excel: #3ccf7a; --ppt: #ff8a5c; --pdf: #ff6b6b; --img: #b794f6;
-    --vid: #f07ad8; --zip: #c9a96e; --code: #5fc1bf; --txt: #a0a8b3; --site: #4aa3ff; --lib: #6bb6ff;
-  }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); }
@@ -113,14 +105,8 @@ main { padding: .75rem 1.25rem 1.5rem; min-width: 0; }
 .home h2 .count { font-size: 11px; padding: 0 .4rem; border-radius: 8px; background: var(--hover); }
 /* Tiles de Inicio (0.9.0): base .nx-tile de ui-kit.css (estilo «Plugins → Inicio» del dashboard) + menú y color. */
 :root {
-  --tile-blue: #3d63d8; --tile-indigo: #5b5bd6; --tile-violet: #8a5cd1; --tile-pink: #c2418f; --tile-red: #d6475f;
-  --tile-orange: #d9692b; --tile-amber: #b7791f; --tile-green: #1f9d55; --tile-teal: #10889a; --tile-slate: #64748b;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tile-blue: #8fb0ff; --tile-indigo: #a5a6ff; --tile-violet: #c3a6ff; --tile-pink: #f58cc8; --tile-red: #f7768e;
-    --tile-orange: #ff9e64; --tile-amber: #e0af68; --tile-green: #73daca; --tile-teal: #7fe3f0; --tile-slate: #a9b0c3;
-  }
+  --tile-blue: light-dark(#3d63d8, #8fb0ff); --tile-indigo: light-dark(#5b5bd6, #a5a6ff); --tile-violet: light-dark(#8a5cd1, #c3a6ff); --tile-pink: light-dark(#c2418f, #f58cc8); --tile-red: light-dark(#d6475f, #f7768e);
+  --tile-orange: light-dark(#d9692b, #ff9e64); --tile-amber: light-dark(#b7791f, #e0af68); --tile-green: light-dark(#1f9d55, #73daca); --tile-teal: light-dark(#10889a, #7fe3f0); --tile-slate: light-dark(#64748b, #a9b0c3);
 }
 .tile-wrap { position: relative; min-width: 0; }
 .tile-wrap .nx-tile { width: 100%; }

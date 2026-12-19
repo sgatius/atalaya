@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "atalaya-notes",
   "name": "Notas",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Toma notas mientras trabajas sin salir de Atalaya: cuaderno personal con carpetas, editor enriquecido (tablas, imágenes, vídeos, emojis, recuadros y diagramas Excalidraw), autoguardado, historial de versiones y papelera. Los agentes pueden buscar, leer y escribir notas cuando se lo pides.",
   "author": {
     "name": "Equipo Atalaya"

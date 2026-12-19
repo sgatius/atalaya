@@ -7,6 +7,17 @@ const dia = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "n
 /** «(+3)» frente a hace una semana; nada si no hay foto de entonces o no cambia. */
 export const Delta = ({ v }: { v: number | undefined }) => (v === undefined || v === 0 ? null : <span className="muted"> ({v > 0 ? "+" : ""}{v})</span>);
 
+/** Porcentaje con su barra; `detalle` va detrás («13/32»). */
+export const Avance = ({ v, detalle }: { v: number | null; detalle?: string }) => (
+  <div className="avance">
+    <span>{v === null ? "—" : `${v} %`}{detalle && <span className="muted"> ({detalle})</span>}</span>
+    {v !== null && <span className="progreso" aria-hidden="true"><span style={{ width: `${v}%` }} /></span>}
+  </div>
+);
+/** Cifra de bloqueadas o paradas: en color solo si alguna lleva demasiado tiempo sin cambios. */
+export const Cifra = ({ n, largas = 0, tipo }: { n: number; largas?: number; tipo: "bloqueada" | "parada" }) => (largas > 0
+  ? <b className={tipo === "bloqueada" ? "error" : "ambar"} title={`${largas} sin cambios desde hace ${tipo === "bloqueada" ? 7 : 28} días o más`}>{n}</b> : <>{n}</>);
+
 function Lineas({ semanas, series, titulo }: { semanas: SemanaEv[]; titulo: string; series: { campo: keyof SemanaEv; nombre: string; clase: string }[] }) {
   const valores = series.flatMap((s) => semanas.map((x) => x[s.campo] as number | null).filter((v): v is number => v !== null));
   const tope = Math.ceil(Math.max(5, ...valores) / 5) * 5;
@@ -17,7 +28,7 @@ function Lineas({ semanas, series, titulo }: { semanas: SemanaEv[]; titulo: stri
       <h3>{titulo}</h3>
       <div className="row leyenda">{series.map((s) => <span key={s.clase}><i className={s.clase} /> {s.nombre}</span>)}</div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="ritmo" role="img" aria-label={titulo}>
-        {[0, 0.5, 1].map((f) => <g key={f}><line x1={izq} x2={W - der} y1={y(f * tope)} y2={y(f * tope)} stroke="var(--border)" /><text x={izq - 6} y={y(f * tope) + 4} textAnchor="end">{Math.round(f * tope)}</text></g>)}
+        {[0, 0.5, 1].map((f) => <g key={f}><line x1={izq} x2={W - der} y1={y(f * tope)} y2={y(f * tope)} stroke="var(--line)" /><text x={izq - 6} y={y(f * tope) + 4} textAnchor="end">{Math.round(f * tope)}</text></g>)}
         {semanas.map((w, i) => (
           <g key={w.semana} className="semana">
             <rect x={x(i) - paso / 2} y={0} width={paso} height={base} fill="transparent" />

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "onedrive",
   "name": "Microsoft 365",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Microsoft 365: gestiona OneDrive, «Compartido conmigo» y bibliotecas de SharePoint (login por navegador con cookies de SharePoint, sin registro de aplicación; Graph opcional): explorar, buscar, leer, descargar, subir, crear, mover, compartir y eliminar",
   "author": {
     "name": "Equipo Atalaya"
