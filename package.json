@@ -1,0 +1,35 @@
+{
+  "name": "atalaya",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Atalaya: copiloto de gestión de proyectos para project managers, sobre Claude Desktop (Claude Enterprise)",
+  "type": "module",
+  "bin": {
+    "pm": "bin/pm"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "app": "node bin/pm app",
+    "gateway": "node gateway/index.mjs",
+    "web:install": "npm --prefix app/web install",
+    "web:build": "npm --prefix app/web run build",
+    "web:dev": "npm --prefix app/web run dev",
+    "ext:pack": "node extension/pack.mjs",
+    "comprobar": "node scripts/comprobar.mjs",
+    "test": "node --no-warnings --test tools/test/*.test.mjs gateway/test/*.test.mjs",
+    "empaquetar": "node scripts/empaquetar.mjs",
+    "publicable": "node scripts/publicable.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2"
+  },
+  "license": "UNLICENSED",
+  "atalaya": {
+    "actualizaciones": "sgatius/atalaya"
+  }
+}

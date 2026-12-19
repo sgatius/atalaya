@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// CLI de cambios que usan los plugins: atalaya change new <id> --title <t> | change list | change state <id> <estado>
+import * as cambios from "../tools/cambios.mjs";
+import "../tools/cambios-doc.mjs";
+import { ROOT } from "../tools/root.mjs";
+
+const [grupo, accion, ...resto] = process.argv.slice(2);
+const opcion = (n) => { const i = resto.indexOf(`--${n}`); return i >= 0 ? resto[i + 1] : undefined; };
+try {
+  if (grupo !== "change") throw new Error("uso: atalaya change new <id> --title <t> | change list | change state <id> <estado>");
+  const r = accion === "new" ? cambios.newChange({ id: resto[0], title: opcion("title") }, ROOT)
+    : accion === "list" ? cambios.listChanges(ROOT)
+    : accion === "state" ? cambios.setState(resto[0], resto[1], ROOT)
+    : (() => { throw new Error(`acción desconocida: ${accion}`); })();
+  console.log(JSON.stringify(r, null, 2));
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}

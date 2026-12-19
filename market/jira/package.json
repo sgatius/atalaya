@@ -1,0 +1,38 @@
+{
+  "name": "atalaya-plugin-jira",
+  "version": "2.27.1",
+  "description": "Servidor MCP de Atalaya para Jira (Atlassian Cloud) - Conexión por SSO o cookie tenant.session.token",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "mcp-jira": "dist/index.js",
+    "mcp-jira-login": "dist/login-cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:token": "node dist/index.js --token",
+    "login": "node dist/login-cli.js",
+    "test": "node --test test/*.test.mjs",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "mcp",
+    "jira",
+    "atalaya",
+    "atlassian"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^17.4.2",
+    "marked": "^18.1.2",
+    "playwright": "^1.64.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.4.0",
+    "typescript": "^5.9.3"
+  }
+}

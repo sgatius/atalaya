@@ -1,0 +1,32 @@
+{
+  "manifest_version": "0.3",
+  "name": "atalaya",
+  "display_name": "Atalaya",
+  "version": "0.0.0",
+  "description": "Tu cartera de proyectos, Jira, SharePoint, Excel y el resto de plugins de Atalaya, en tus conversaciones con Claude.",
+  "long_description": "Atalaya es el copiloto de gestión de proyectos para PM. Esta extensión conecta Claude Desktop con tu carpeta de Atalaya: la cartera de grupos y proyectos (con su ámbito de Jira por épicas) y los plugins que actives en la app Atalaya (Jira, OneDrive/SharePoint, Notas, Excalidraw…). Todo se ejecuta en tu equipo; nada se escribe en Jira ni en SharePoint sin tu confirmación.",
+  "author": { "name": "Equipo Atalaya" },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/launcher.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/launcher.mjs"],
+      "env": { "ATALAYA_ROOT": "${user_config.carpeta}" }
+    }
+  },
+  "user_config": {
+    "carpeta": {
+      "type": "directory",
+      "title": "Carpeta de Atalaya",
+      "description": "La carpeta donde está instalado Atalaya (la que contiene gateway, cartera y plugins).",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32", "darwin"],
+    "runtimes": { "node": ">=20.0.0" }
+  },
+  "keywords": ["gestion", "proyectos", "jira", "pm", "cartera"]
+}

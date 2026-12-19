@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notas · Atalaya</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <aside id="side">
+    <div class="side-head">
+      <b>📒 Cuaderno</b>
+      <span class="grow"></span>
+      <button id="btn-new-note" class="icon" title="Nueva nota (en la carpeta seleccionada)">📝</button>
+      <button id="btn-new-folder" class="icon" title="Nueva carpeta (dentro de la seleccionada)">📁</button>
+      <button id="btn-trash" class="icon" title="Papelera">🗑️</button>
+    </div>
+    <input id="search" type="search" placeholder="Buscar en las notas…" autocomplete="off">
+    <div id="search-results" hidden></div>
+    <div id="tree" role="tree"></div>
+    <div class="tree-help">📁 crea una carpeta dentro de la seleccionada (o usa ＋📁 en una carpeta). Arrastra notas y carpetas para moverlas; suéltalas en «Raíz» para sacarlas.</div>
+    <div id="side-foot" class="dim"></div>
+  </aside>
+
+  <main id="main">
+    <div id="empty" class="empty">
+      <div style="font-size:42px">📒</div>
+      <p>Elige una nota o crea una nueva.</p>
+      <button id="btn-empty-new" class="btn primary">📝 Nueva nota</button>
+    </div>
+
+    <section id="note" hidden>
+      <header class="note-head">
+        <span id="crumbs" class="dim"></span>
+        <input id="title" spellcheck="false" title="Nombre de la nota (Enter para renombrar)">
+        <span class="grow"></span>
+        <span id="save-state" class="dim"></span>
+        <button id="btn-history" class="btn" title="Historial de cambios">🕘 Historial</button>
+        <button id="btn-delete" class="btn" title="Enviar a la papelera">🗑️</button>
+      </header>
+
+      <div id="toolbar" role="toolbar">
+        <button data-cmd="undo" title="Deshacer (Ctrl+Z)">↶</button>
+        <button data-cmd="redo" title="Rehacer (Ctrl+Y)">↷</button>
+        <span class="sep"></span>
+        <select id="sel-block" title="Estilo de párrafo">
+          <option value="p">Párrafo</option>
+          <option value="h1">Título 1</option>
+          <option value="h2">Título 2</option>
+          <option value="h3">Título 3</option>
+          <option value="blockquote">Cita</option>
+          <option value="pre">Código</option>
+        </select>
+        <select id="sel-size" title="Tamaño de letra">
+          <option value="">Tamaño</option>
+          <option value="1">Muy pequeña</option>
+          <option value="2">Pequeña</option>
+          <option value="3">Normal</option>
+          <option value="4">Mediana</option>
+          <option value="5">Grande</option>
+          <option value="6">Muy grande</option>
+          <option value="7">Enorme</option>
+        </select>
+        <span class="sep"></span>
+        <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="Cursiva (Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+        <button data-cmd="code" title="Código en línea">&lt;/&gt;</button>
+        <label class="color" title="Color del texto">A<input type="color" id="in-color" value="#d6336c"></label>
+        <label class="color hl" title="Color de fondo (resaltado)">🖍<input type="color" id="in-hl" value="#fff3bf"></label>
+        <button data-cmd="removeFormat" title="Quitar formato">⌫</button>
+        <span class="sep"></span>
+        <button data-cmd="insertUnorderedList" title="Lista">•≡</button>
+        <button data-cmd="insertOrderedList" title="Lista numerada">1≡</button>
+        <button data-cmd="checklist" title="Lista de tareas">☑</button>
+        <button data-cmd="justifyLeft" title="Alinear a la izquierda">⇤</button>
+        <button data-cmd="justifyCenter" title="Centrar">↔</button>
+        <button data-cmd="justifyRight" title="Alinear a la derecha">⇥</button>
+        <span class="sep"></span>
+        <button data-cmd="link" title="Enlace">🔗</button>
+        <button data-cmd="box" title="Recuadro de color">▣</button>
+        <button data-cmd="emoji" title="Emoticonos">😀</button>
+        <button data-cmd="hr" title="Separador">―</button>
+        <button data-cmd="table" title="Tabla">▦</button>
+        <span class="sep"></span>
+        <button data-cmd="image" title="Imagen (fichero o URL; también puedes pegar o arrastrar)">🖼️</button>
+        <button data-cmd="video" title="Vídeo (fichero o URL)">🎬</button>
+        <button data-cmd="excalidraw" id="btn-excalidraw" title="Diagrama Excalidraw">✏️ Diagrama</button>
+        <span class="sep"></span>
+        <select id="sel-margin" title="Márgenes laterales de la nota">
+          <option value="large">↔ Márgenes amplios</option>
+          <option value="medium">↔ Márgenes medios</option>
+          <option value="small">↔ Márgenes pequeños</option>
+        </select>
+      </div>
+
+      <div id="editor" contenteditable="true" spellcheck="true"></div>
+    </section>
+  </main>
+
+  <!-- Paneles flotantes -->
+  <div id="pop" class="pop" hidden></div>
+  <div id="media-bar" class="pop media-bar" hidden>
+    <span class="dim" style="align-self:center">Ancho:</span>
+    <button data-w="25" title="Ancho de la imagen/vídeo: 25 %">25%</button><button data-w="50" title="Ancho: 50 %">50%</button><button data-w="75" title="Ancho: 75 %">75%</button><button data-w="100" title="Ancho: 100 %">100%</button>
+    <button data-act="edit" title="Editar diagrama">✏️ Editar</button>
+    <button data-act="remove" title="Quitar">✕</button>
+  </div>
+
+  <div id="modal-back" hidden>
+    <div id="modal" role="dialog" aria-modal="true">
+      <header><b id="modal-title"></b><span class="grow"></span><button id="modal-close" class="icon" title="Cerrar">✕</button></header>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <input id="file-image" type="file" accept="image/*" hidden>
+  <input id="file-video" type="file" accept="video/*" hidden>
+  <div id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

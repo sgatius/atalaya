@@ -1,0 +1,21 @@
+{
+  "sistema": "jira",
+  "contenedor": "ALFA",
+  "instancia": "https://ejemplo.atlassian.net",
+  "actualizado": "2026-01-01",
+  "fuente": "Ejemplo inventado: genera el tuyo con la herramienta jira_issue_context o con createmeta de tu Jira",
+  "tipos": [{ "id": "10001", "nombre": "Épica" }, { "id": "10002", "nombre": "Historia" }],
+  "campos": [
+    {
+      "id": "customfield_10100",
+      "nombre": "Producto",
+      "escritura": "opcion-id",
+      "obligatorio": true,
+      "opciones": [
+        { "id": "1", "valor": "Producto A", "alias": ["a"] },
+        { "id": "2", "valor": "Producto B", "alias": ["b"] }
+      ]
+    }
+  ],
+  "avisos": ["Catálogo de ejemplo: no es de ningún sistema real"]
+}

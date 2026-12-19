@@ -1,0 +1,9 @@
+{
+  "conexiones": {
+    "jira-equipo": {
+      "sistema": "jira",
+      "nombre": "Jira del equipo",
+      "url": "https://ejemplo.atlassian.net"
+    }
+  }
+}

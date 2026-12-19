@@ -1,0 +1,121 @@
+{
+  "manifestVersion": 1,
+  "id": "figma",
+  "name": "Figma",
+  "version": "0.1.1",
+  "description": "Trae los diseños de Figma al desarrollo: abre URLs, explora frames, resume nodos (layout, estilos, textos, componentes), renderiza, vuelca frames a changes/<id>/figma/, extrae tokens y componentes del design system, detecta deriva con el código y vigila cambios de diseño (sondeo o webhooks).",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "requirements": [
+    "Node.js ≥ 20",
+    "Personal Access Token de Figma (scopes de lectura de archivos, comentarios, variables y webhooks según lo que uses)",
+    "Variables API y webhooks dependen del plan de Figma: si no están disponibles el plugin degrada (estilos publicados / figma_watch)"
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ]
+  },
+  "config": [
+    {
+      "key": "TOKEN",
+      "label": "Personal Access Token",
+      "type": "string",
+      "required": true,
+      "secret": true,
+      "help": "Figma → Settings → Security → Personal access tokens. Scopes recomendados: file_content:read, file_comments:read, file_versions:read, library_content:read, file_variables:read (Enterprise) y webhooks:write si vas a crear webhooks."
+    },
+    {
+      "key": "TIMEOUT_MS",
+      "label": "Timeout por petición (ms)",
+      "type": "number",
+      "default": 30000
+    },
+    {
+      "key": "MAX_RETRIES",
+      "label": "Reintentos ante 429/5xx",
+      "type": "number",
+      "default": 3,
+      "help": "Respeta la cabecera Retry-After del rate limit de Figma."
+    }
+  ],
+  "env": {
+    "FIGMA_TOKEN": "TOKEN",
+    "FIGMA_TIMEOUT_MS": "TIMEOUT_MS",
+    "FIGMA_MAX_RETRIES": "MAX_RETRIES"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}",
+      "--test-connection"
+    ],
+    "timeoutMs": 20000
+  },
+  "ui": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--ui",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "startTimeoutMs": 15000,
+    "screens": [
+      {
+        "id": "figma",
+        "title": "Figma",
+        "icon": "figma",
+        "path": "/",
+        "description": "Archivos de Figma enlazados por activo, navegador de frames con miniaturas, «Traer al cambio» y «Crear cambio desde frame»"
+      }
+    ]
+  },
+  "tools": [
+    { "name": "figma_me", "description": "Comprueba el token y devuelve el usuario de Figma conectado (solo lectura)." },
+    { "name": "figma_open", "description": "Resuelve una URL de Figma a fileKey + nodeId con nombre, versión y última modificación (solo lectura)." },
+    { "name": "figma_file_outline", "description": "Páginas y frames del archivo con nombres e ids (solo lectura)." },
+    { "name": "figma_node", "description": "Resumen de nodos para implementarlos: layout, estilos, tipografías, textos, componentes y variables (solo lectura)." },
+    { "name": "figma_render", "description": "Exporta nodos a PNG/JPG/SVG/PDF en changes/<id>/figma/renders/ o en la caché local (modifica ficheros del cambio)." },
+    { "name": "figma_dump_to_change", "description": "Vuelca frames a changes/<id>/figma/ con README.md índice, .md y JSON por frame y renders (modifica ficheros del cambio)." },
+    { "name": "figma_tokens", "description": "Extrae tokens (Variables API o, en su defecto, estilos publicados) en json, css o tailwind (opcionalmente al cambio)." },
+    { "name": "figma_components", "description": "Inventario de componentes y sets de variantes con sus propiedades (opcionalmente al cambio)." },
+    { "name": "figma_drift", "description": "Compara componentes y tokens de Figma con una carpeta de código de Atalaya (solo lectura)." },
+    { "name": "figma_comments", "description": "Comentarios del archivo, por defecto solo los no resueltos (solo lectura)." },
+    { "name": "figma_versions", "description": "Historial de versiones del archivo (solo lectura)." },
+    { "name": "figma_links", "description": "Lista, añade o quita archivos de Figma enlazados a activos (fichero local .atalaya/figma/links.json)." },
+    { "name": "figma_watch", "description": "Vigila archivos por sondeo y anota cambios de diseño en changes/<id>/figma/design-changes.md." },
+    { "name": "figma_webhooks", "description": "Lista, crea o borra webhooks de Figma; crear y borrar MODIFICAN Figma y exigen confirm=true." }
+  ],
+  "agents": [
+    "agents/figma.md"
+  ],
+  "skills": [
+    "skills/figma-usage"
+  ],
+  "artifacts": {
+    "dir": "figma"
+  },
+  "manual": "MANUAL.md",
+  "tags": [
+    "figma",
+    "diseño",
+    "design-system",
+    "tokens",
+    "ui"
+  ]
+}

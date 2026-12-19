@@ -1,0 +1,163 @@
+{
+  "manifestVersion": 1,
+  "id": "onedrive",
+  "name": "OneDrive",
+  "version": "0.12.3",
+  "description": "Gestiona OneDrive, «Compartido conmigo» y bibliotecas de SharePoint (login por navegador con cookies de SharePoint, sin registro de aplicación; Graph opcional): explorar, buscar, leer, descargar, subir, crear, mover, compartir y eliminar",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--state-dir",
+      "${pluginDir}",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ]
+  },
+  "config": [
+    {
+      "key": "AUTH_MODE",
+      "label": "Autenticación",
+      "type": "select",
+      "options": ["cookies", "graph"],
+      "default": "cookies",
+      "help": "cookies (recomendado, sin registro de aplicación): login por navegador en SharePoint y API REST de SharePoint. graph: Microsoft Graph con CLIENT_ID de Entra ID"
+    },
+    {
+      "key": "TENANT_URL",
+      "label": "URL de OneDrive del tenant",
+      "type": "url",
+      "required": false,
+      "help": "Modo cookies (obligatorio): https://<tenant>-my.sharepoint.com (también vale https://<tenant>.sharepoint.com)"
+    },
+    {
+      "key": "COOKIE",
+      "label": "Cookie de SharePoint manual (opcional)",
+      "type": "string",
+      "required": false,
+      "secret": true,
+      "help": "Modo cookies, alternativa al login por navegador: valor de la cabecera Cookie con FedAuth y rtFa (DevTools → Red, en <tenant>-my.sharepoint.com). La sesión del navegador tiene prioridad"
+    },
+    {
+      "key": "CLIENT_ID",
+      "label": "Application (client) ID (modo graph)",
+      "type": "string",
+      "required": false,
+      "help": "Solo modo graph: registro de aplicación de Entra ID con «Allow public client flows» y permisos delegados User.Read, Files.ReadWrite.All y Sites.ReadWrite.All"
+    },
+    {
+      "key": "TENANT",
+      "label": "Tenant (modo graph)",
+      "type": "string",
+      "default": "organizations",
+      "help": "Solo modo graph: id o dominio del tenant; 'organizations', 'consumers' o 'common'"
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "label": "Access token de Graph manual (modo graph, opcional)",
+      "type": "string",
+      "required": false,
+      "secret": true,
+      "help": "Solo modo graph y pruebas: token de Graph de corta duración"
+    },
+    {
+      "key": "TIMEOUT_MS",
+      "label": "Timeout (ms)",
+      "type": "number",
+      "default": 60000
+    }
+  ],
+  "env": {
+    "ONEDRIVE_AUTH_MODE": "AUTH_MODE",
+    "ONEDRIVE_TENANT_URL": "TENANT_URL",
+    "ONEDRIVE_COOKIE": "COOKIE",
+    "ONEDRIVE_CLIENT_ID": "CLIENT_ID",
+    "ONEDRIVE_TENANT": "TENANT",
+    "ONEDRIVE_ACCESS_TOKEN": "ACCESS_TOKEN",
+    "ONEDRIVE_TIMEOUT_MS": "TIMEOUT_MS"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--state-dir",
+      "${pluginDir}",
+      "--test-connection"
+    ],
+    "timeoutMs": 20000
+  },
+  "tools": [
+    { "name": "onedrive_login", "description": "Inicia sesión en OneDrive/SharePoint: abre Chrome/Edge para el SSO de Microsoft y guarda las cookies de sesión (modo cookies) o devuelve un código de dispositivo (modo graph)" },
+    { "name": "onedrive_status", "description": "Estado de la sesión: usuario, tipo de unidad y cuota" },
+    { "name": "onedrive_logout", "description": "Cierra la sesión local (borra la sesión guardada; no modifica OneDrive)" },
+    { "name": "onedrive_shared_with_me", "description": "Lista los elementos que otros han compartido con el usuario, con driveId/itemId para operar sobre ellos" },
+    { "name": "onedrive_sites_search", "description": "Lista los sitios SharePoint/Teams accesibles (query vacía = todos, paginados con top/skip; marca los seguidos)" },
+    { "name": "onedrive_site_drives", "description": "Lista las bibliotecas de documentos (drives) de un sitio de SharePoint; devuelve driveId (y siteUrl en modo cookies)" },
+    { "name": "onedrive_teams", "description": "Lista los equipos de Teams (sitios conectados a grupo de M365) del usuario, paginados (solo lectura)" },
+    { "name": "onedrive_team_channels", "description": "Canales de un equipo: carpetas de Shared Documents y sitios de canales privados/compartidos (solo lectura)" },
+    { "name": "onedrive_open_link", "description": "Resuelve un enlace de SharePoint/OneDrive o de equipo/canal de Teams a ubicación navegable siteUrl + driveId + path (solo lectura)" },
+    { "name": "onedrive_list", "description": "Lista el contenido de una carpeta (Mis archivos, biblioteca SharePoint o carpeta compartida)" },
+    { "name": "onedrive_info", "description": "Metadatos de un fichero o carpeta (incluye driveId/itemId)" },
+    { "name": "onedrive_search", "description": "Busca ficheros y carpetas por nombre o contenido en Mis archivos o en la unidad/carpeta indicada" },
+    { "name": "onedrive_read_text", "description": "Lee el contenido de un fichero de texto (máx. 512 KB)" },
+    { "name": "onedrive_download", "description": "Descarga un fichero a una ruta local dentro de Atalaya" },
+    { "name": "onedrive_upload", "description": "MODIFICA OneDrive/SharePoint: sube un fichero local (dentro de Atalaya) a una ruta de la ubicación" },
+    { "name": "onedrive_create_file", "description": "MODIFICA OneDrive/SharePoint: crea (o reemplaza) un fichero de texto con el contenido dado" },
+    { "name": "onedrive_create_folder", "description": "MODIFICA OneDrive/SharePoint: crea una carpeta" },
+    { "name": "onedrive_move", "description": "MODIFICA OneDrive/SharePoint: mueve o renombra un fichero o carpeta dentro de la misma ubicación" },
+    { "name": "onedrive_delete", "description": "MODIFICA OneDrive/SharePoint: envía un fichero o carpeta a la papelera de reciclaje" },
+    { "name": "onedrive_share_link", "description": "MODIFICA OneDrive/SharePoint: crea un enlace para compartir (ver o editar) un fichero o carpeta" },
+    { "name": "onedrive_atalaya_add", "description": "ESCRIBE en Atalaya (no modifica OneDrive): copia un fichero o carpeta (recursiva) a Documentos de Atalaya (sources/onedrive/<nombre>, scope global) y registra su origen; requiere confirm=true" },
+    { "name": "onedrive_atalaya_update", "description": "ESCRIBE en Atalaya (no modifica OneDrive): «Actualizar desde OneDrive», vuelve a descargar solo lo que cambió y avisa de lo borrado allí (sin borrar en Atalaya); requiere confirm=true" },
+    { "name": "onedrive_atalaya_linked", "description": "Lista lo añadido a Atalaya desde OneDrive (sources/onedrive) con su origen y estado (solo lectura)" }
+  ],
+  "agents": [
+    "agents/onedrive.md"
+  ],
+  "skills": [
+    "skills/onedrive-usage"
+  ],
+  "artifacts": {
+    "dir": "onedrive"
+  },
+  "manual": "MANUAL.md",
+  "ui": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--ui",
+      "--state-dir",
+      "${pluginDir}",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "startTimeoutMs": 15000,
+    "screens": [
+      {
+        "id": "archivos",
+        "title": "OneDrive",
+        "path": "/",
+        "description": "Explorador de OneDrive, Compartido conmigo y bibliotecas de SharePoint: navegar, subir, descargar, crear carpetas, renombrar, eliminar, «Añadir a Atalaya» y «Actualizar desde OneDrive»"
+      }
+    ]
+  },
+  "tags": [
+    "microsoft",
+    "onedrive",
+    "graph",
+    "cookies",
+    "sharepoint",
+    "archivos"
+  ]
+}

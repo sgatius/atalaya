@@ -1,0 +1,253 @@
+{
+  "manifestVersion": 1,
+  "id": "atalaya-playwright",
+  "name": "Playwright (Atalaya)",
+  "version": "0.1.4",
+  "description": "Tus agentes prueban el frontal en un navegador real: navegan, hacen clic, rellenan formularios y leen consola y red para verificar cambios o reproducir bugs. Funciona desde el minuto cero con un Chrome propio de perfil persistente; con la extensión Playwright MCP Bridge (MODE=extension) usa tu navegador con tus cookies y SSO.",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js"
+    ]
+  },
+  "config": [
+    {
+      "key": "MODE",
+      "label": "Modo de conexión",
+      "type": "select",
+      "required": true,
+      "default": "launch",
+      "options": [
+        "launch",
+        "extension",
+        "cdp"
+      ],
+      "help": "launch (por defecto, sin instalar nada): Chrome propio de Playwright con perfil persistente, como el MCP de opencode. extension (recomendado si lo usas a menudo): instala la extensión «Playwright MCP Bridge» en Chrome/Edge y el agente abrirá pestañas nuevas en tu navegador en curso, con tus cookies y sesiones (sin volver a iniciar sesión). cdp: tu Chrome arrancado con --remote-debugging-port."
+    },
+    {
+      "key": "BROWSER",
+      "label": "Navegador",
+      "type": "select",
+      "default": "chrome",
+      "options": [
+        "chrome",
+        "msedge",
+        "firefox",
+        "webkit"
+      ],
+      "help": "En modo extension solo chrome o msedge."
+    },
+    {
+      "key": "EXTENSION_TOKEN",
+      "label": "Token de la extensión",
+      "type": "string",
+      "secret": true,
+      "help": "Opcional (modo extension). Lo muestra la extensión Playwright MCP Bridge; evita aprobar la conexión cada vez."
+    },
+    {
+      "key": "PROFILE_DIR_NAME",
+      "label": "Perfil del navegador (extension)",
+      "type": "string",
+      "help": "Opcional, p. ej. «Profile 1». Por defecto el último perfil con la extensión."
+    },
+    {
+      "key": "CDP_ENDPOINT",
+      "label": "Endpoint CDP",
+      "type": "url",
+      "help": "Solo modo cdp, p. ej. http://127.0.0.1:9222 (Chrome arrancado con --remote-debugging-port=9222)."
+    },
+    {
+      "key": "HEADLESS",
+      "label": "Headless (launch)",
+      "type": "boolean",
+      "default": false,
+      "help": "Solo launch."
+    },
+    {
+      "key": "USER_DATA_DIR",
+      "label": "Directorio de perfil (launch)",
+      "type": "string",
+      "help": "Opcional. Vacío = ~/.atalaya/atalaya-playwright-profile (persistente: la sesión se conserva entre usos)."
+    },
+    {
+      "key": "ISOLATED",
+      "label": "Perfil aislado (launch)",
+      "type": "boolean",
+      "default": false,
+      "help": "Perfil en memoria que se borra al cerrar (hay que iniciar sesión cada vez)."
+    },
+    {
+      "key": "CAPS",
+      "label": "Capacidades extra",
+      "type": "string",
+      "help": "Opcional, separadas por comas: vision, pdf, devtools."
+    },
+    {
+      "key": "OUTPUT_DIR",
+      "label": "Directorio de salida",
+      "type": "string",
+      "help": "Opcional: dónde guardar capturas y ficheros generados."
+    },
+    {
+      "key": "ALLOWED_ORIGINS",
+      "label": "Orígenes permitidos",
+      "type": "string",
+      "help": "Opcional, separados por ';'. No es una barrera de seguridad."
+    }
+  ],
+  "env": {
+    "PLAYWRIGHT_ATALAYA_MODE": "MODE",
+    "PLAYWRIGHT_ATALAYA_BROWSER": "BROWSER",
+    "PLAYWRIGHT_ATALAYA_EXTENSION_TOKEN": "EXTENSION_TOKEN",
+    "PLAYWRIGHT_ATALAYA_PROFILE_DIR_NAME": "PROFILE_DIR_NAME",
+    "PLAYWRIGHT_ATALAYA_CDP_ENDPOINT": "CDP_ENDPOINT",
+    "PLAYWRIGHT_ATALAYA_HEADLESS": "HEADLESS",
+    "PLAYWRIGHT_ATALAYA_USER_DATA_DIR": "USER_DATA_DIR",
+    "PLAYWRIGHT_ATALAYA_CAPS": "CAPS",
+    "PLAYWRIGHT_ATALAYA_OUTPUT_DIR": "OUTPUT_DIR",
+    "PLAYWRIGHT_ATALAYA_ALLOWED_ORIGINS": "ALLOWED_ORIGINS",
+    "PLAYWRIGHT_ATALAYA_ISOLATED": "ISOLATED"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--test-connection"
+    ],
+    "timeoutMs": 20000
+  },
+  "tools": [
+    {
+      "name": "browser_navigate",
+      "description": "Navega a una URL en la pestaña activa (modifica el estado del navegador)"
+    },
+    {
+      "name": "browser_navigate_back",
+      "description": "Vuelve a la página anterior del historial"
+    },
+    {
+      "name": "browser_tabs",
+      "description": "Lista, crea, cierra o selecciona pestañas del navegador (action new para abrir el frontal en una pestaña nueva)"
+    },
+    {
+      "name": "browser_snapshot",
+      "description": "Captura el árbol de accesibilidad de la página (solo lectura; preferible a la captura de pantalla)"
+    },
+    {
+      "name": "browser_find",
+      "description": "Busca texto o regex en el snapshot de accesibilidad de la página (solo lectura)"
+    },
+    {
+      "name": "browser_take_screenshot",
+      "description": "Hace una captura de pantalla de la página (solo lectura)"
+    },
+    {
+      "name": "browser_click",
+      "description": "Hace clic en un elemento de la página (puede provocar acciones en la aplicación)"
+    },
+    {
+      "name": "browser_hover",
+      "description": "Pasa el ratón sobre un elemento"
+    },
+    {
+      "name": "browser_drag",
+      "description": "Arrastra y suelta entre dos elementos"
+    },
+    {
+      "name": "browser_drop",
+      "description": "Suelta ficheros o datos sobre un elemento como si se arrastraran desde fuera"
+    },
+    {
+      "name": "browser_type",
+      "description": "Escribe texto en un elemento editable (puede enviar formularios)"
+    },
+    {
+      "name": "browser_fill_form",
+      "description": "Rellena varios campos de un formulario"
+    },
+    {
+      "name": "browser_select_option",
+      "description": "Selecciona una opción de un desplegable"
+    },
+    {
+      "name": "browser_press_key",
+      "description": "Pulsa una tecla"
+    },
+    {
+      "name": "browser_file_upload",
+      "description": "Sube uno o varios ficheros"
+    },
+    {
+      "name": "browser_handle_dialog",
+      "description": "Acepta o descarta un diálogo de la página"
+    },
+    {
+      "name": "browser_wait_for",
+      "description": "Espera a que aparezca o desaparezca un texto o a que pase un tiempo (solo lectura)"
+    },
+    {
+      "name": "browser_evaluate",
+      "description": "Evalúa JavaScript en la página o en un elemento (puede modificar la aplicación)"
+    },
+    {
+      "name": "browser_run_code_unsafe",
+      "description": "Ejecuta código Playwright en el proceso del servidor (inseguro, equivalente a RCE: solo con confirmación)"
+    },
+    {
+      "name": "browser_console_messages",
+      "description": "Devuelve los mensajes de consola (solo lectura)"
+    },
+    {
+      "name": "browser_network_requests",
+      "description": "Lista las peticiones de red desde la carga de la página (solo lectura)"
+    },
+    {
+      "name": "browser_network_request",
+      "description": "Detalle (cabeceras y cuerpo) de una petición de red (solo lectura; puede contener tokens: no copiarlos)"
+    },
+    {
+      "name": "browser_emulate_media",
+      "description": "Emula características CSS media (p. ej. tema claro/oscuro)"
+    },
+    {
+      "name": "browser_resize",
+      "description": "Redimensiona la ventana del navegador"
+    },
+    {
+      "name": "browser_close",
+      "description": "Cierra la página"
+    }
+  ],
+  "agents": [
+    "agents/atalaya-playwright.md"
+  ],
+  "skills": [
+    "skills/atalaya-playwright-usage"
+  ],
+  "artifacts": {
+    "dir": "atalaya-playwright"
+  },
+  "manual": "MANUAL.md",
+  "requirements": [
+    "Ninguno en modo launch (por defecto); si falta el navegador: npx playwright install chrome",
+    "Opcional y más cómodo: extensión «Playwright MCP Bridge» en Chrome/Edge (MODE=extension)"
+  ],
+  "tags": [
+    "playwright",
+    "navegador",
+    "testing",
+    "e2e"
+  ]
+}

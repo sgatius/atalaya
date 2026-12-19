@@ -1,0 +1,152 @@
+{
+  "manifestVersion": 1,
+  "id": "atalaya-notes",
+  "name": "Notas",
+  "version": "0.2.3",
+  "description": "Toma notas mientras trabajas sin salir de Atalaya: cuaderno personal con carpetas, editor enriquecido (tablas, imágenes, vídeos, emojis, recuadros y diagramas Excalidraw), autoguardado, historial de versiones y papelera. Los agentes pueden buscar, leer y escribir notas cuando se lo pides.",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "requirements": [
+    "Node.js ≥ 20",
+    "Opcional: plugin Excalidraw instalado para dibujar y editar diagramas desde las notas"
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ]
+  },
+  "config": [
+    {
+      "key": "NOTES_DIR",
+      "label": "Carpeta del cuaderno",
+      "type": "string",
+      "default": ".atalaya/notes",
+      "help": "Relativa a la raíz de Atalaya (o absoluta). Por defecto .atalaya/notes, ignorada por git. El plugin deja además un .gitignore con «*» dentro para que nunca se versione."
+    },
+    {
+      "key": "TRASH_DAYS",
+      "label": "Días en la papelera",
+      "type": "number",
+      "default": 7,
+      "help": "Lo que lleva más de estos días en la papelera se elimina automáticamente. También se puede vaciar a mano."
+    },
+    {
+      "key": "HISTORY_INTERVAL",
+      "label": "Segundos entre versiones del historial",
+      "type": "number",
+      "default": 60,
+      "help": "Mientras escribes (autoguardado cada 2 s) se guarda como mucho una versión anterior cada este número de segundos."
+    },
+    {
+      "key": "HISTORY_MAX",
+      "label": "Versiones máximas por nota",
+      "type": "number",
+      "default": 100,
+      "help": "Al superarlas se descartan las más antiguas."
+    },
+    {
+      "key": "EXCALIDRAW_DIR",
+      "label": "Carpeta de diagramas Excalidraw",
+      "type": "string",
+      "help": "Vacío = la configurada en el plugin Excalidraw (o «diagrams»). Relativa a la raíz de Atalaya o absoluta."
+    }
+  ],
+  "env": {
+    "ATALAYA_NOTES_DIR": "NOTES_DIR",
+    "ATALAYA_NOTES_TRASH_DAYS": "TRASH_DAYS",
+    "ATALAYA_NOTES_HISTORY_INTERVAL": "HISTORY_INTERVAL",
+    "ATALAYA_NOTES_HISTORY_MAX": "HISTORY_MAX",
+    "ATALAYA_NOTES_EXCALIDRAW_DIR": "EXCALIDRAW_DIR"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}",
+      "--test-connection"
+    ],
+    "timeoutMs": 10000
+  },
+  "ui": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--ui",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "startTimeoutMs": 15000,
+    "screens": [
+      {
+        "id": "notas",
+        "title": "Notas",
+        "icon": "notebook-pen",
+        "path": "/",
+        "description": "Cuaderno personal: carpetas, notas enriquecidas, historial y papelera"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "atalaya_notes_list",
+      "description": "Lista el árbol de carpetas y notas del cuaderno personal."
+    },
+    {
+      "name": "atalaya_notes_read",
+      "description": "Lee una nota del cuaderno: texto plano (por defecto) o el HTML completo."
+    },
+    {
+      "name": "atalaya_notes_search",
+      "description": "Busca texto en los nombres y el contenido de las notas."
+    },
+    {
+      "name": "atalaya_notes_write",
+      "description": "Crea una nota, la sobrescribe o le añade contenido al final (modifica el cuaderno; la versión anterior queda en el historial). Sin path crea un borrador."
+    },
+    {
+      "name": "atalaya_notes_mkdir",
+      "description": "Crea una carpeta (o subcarpetas) en el cuaderno (modifica el cuaderno)."
+    },
+    {
+      "name": "atalaya_notes_trash",
+      "description": "Mueve una nota o carpeta a la papelera (modifica el cuaderno; se puede restaurar hasta que se vacíe)."
+    },
+    {
+      "name": "atalaya_notes_history",
+      "description": "Lista las versiones anteriores de una nota o lee una versión concreta (solo lectura)."
+    },
+    {
+      "name": "atalaya_notes_restore",
+      "description": "Restaura una versión anterior de una nota (modifica el cuaderno; la versión actual queda en el historial)."
+    }
+  ],
+  "agents": [
+    "agents/atalaya-notes.md"
+  ],
+  "skills": [
+    "skills/atalaya-notes-usage"
+  ],
+  "artifacts": {
+    "dir": "atalaya-notes"
+  },
+  "manual": "MANUAL.md",
+  "tags": [
+    "notas",
+    "cuaderno",
+    "ui",
+    "personal"
+  ]
+}

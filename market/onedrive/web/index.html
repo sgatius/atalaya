@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDrive</title>
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="md-view.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand"><span id="brandIcon"></span><strong>OneDrive</strong></span>
+  <span id="who" class="muted"></span>
+  <span class="spacer"></span>
+  <button id="atalayaUpdate" class="ghost" hidden title="Vuelve a descargar lo que cambió en OneDrive de todo lo añadido a Atalaya">⟳ Actualizar desde OneDrive</button>
+  <button id="logout" class="ghost" hidden>Cerrar sesión</button>
+</header>
+
+<section id="login" class="empty card" hidden>
+  <div class="big-icon" id="loginIcon"></div>
+  <h2>Conecta con OneDrive y SharePoint</h2>
+  <p class="muted">Se abrirá Chrome/Edge para iniciar sesión con tu cuenta de Microsoft. La sesión se guarda solo en este equipo.</p>
+  <button id="loginBtn" class="primary">Iniciar sesión</button>
+  <p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="browser" hidden>
+  <div class="layout">
+    <aside class="side">
+      <nav class="tabs">
+        <button data-tab="home" class="on"><span class="ico" data-icon="star"></span>Inicio</button>
+        <button data-tab="mine"><span class="ico" data-icon="home"></span>Mis archivos</button>
+        <button data-tab="shared"><span class="ico" data-icon="shared"></span>Compartido conmigo</button>
+        <button data-tab="teams"><span class="ico" data-icon="team"></span>Equipos de Teams</button>
+        <button data-tab="sites"><span class="ico" data-icon="site"></span>SharePoint</button>
+      </nav>
+      <div class="sidehead"><h3>Favoritos</h3><select id="favSort" class="mini" title="Orden"><option value="manual">Mi orden</option><option value="uses">Más usados</option></select></div>
+      <ul id="favs" class="favs"></ul>
+      <p id="favsEmpty" class="muted small">Pega un enlace y pulsa «Guardar», o abre una carpeta y pulsa ☆.</p>
+      <div class="sidehead"><h3>Recientes</h3><button id="recentsClear" class="ghost mini" title="Vaciar recientes">Vaciar</button></div>
+      <ul id="recents" class="favs recents"></ul>
+      <p id="recentsEmpty" class="muted small">Aquí aparecerán los últimos enlaces y carpetas abiertos.</p>
+    </aside>
+
+    <main>
+      <form id="linkForm" class="linkbar">
+        <span class="ico" data-icon="link"></span>
+        <input id="link" type="url" placeholder="Abrir enlace de SharePoint/OneDrive o de un equipo/canal de Teams…" autocomplete="off">
+        <button class="primary" type="submit">Abrir</button>
+        <button id="saveLink" type="button" title="Guardar el enlace en Favoritos">★ Guardar</button>
+      </form>
+
+      <div class="bar" id="sitesBar" hidden>
+        <input id="siteQ" placeholder="Filtrar sitios (Intro = buscar en SharePoint)…">
+        <span id="sitesInfo" class="muted small"></span>
+      </div>
+      <div class="bar" id="filesBar">
+        <nav id="crumbs" class="crumbs"></nav>
+        <span class="spacer"></span>
+        <button id="star" class="ghost icon-btn" title="Guardar en accesos">☆</button>
+        <input id="q" class="search" placeholder="Buscar aquí…">
+        <button id="newFolder">Nueva carpeta</button>
+        <label class="btn">Subir<input id="file" type="file" multiple hidden></label>
+        <button id="refresh" class="ghost icon-btn" title="Recargar">↻</button>
+      </div>
+
+      <p id="msg" class="msg"></p>
+      <div id="home" class="home" hidden></div>
+      <div class="list" id="list">
+        <div class="head"><span>Nombre</span><span>Modificado / detalle</span><span class="r">Tamaño</span><span></span></div>
+        <div id="rows"></div>
+        <div id="loading" class="state" hidden><span class="spinner"></span>Cargando…</div>
+        <div id="empty" class="state" hidden><span class="big-icon" id="emptyIcon"></span><span id="emptyText">Esta carpeta está vacía</span></div>
+        <div id="more" class="state" hidden><button id="moreBtn">Cargar más</button></div>
+      </div>
+    </main>
+  </div>
+</section>
+<script src="ui-kit.js"></script>
+<script type="module" src="md-view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+{
+  "sistema": "jira",
+  "contenedor": "PRJA",
+  "instancia": "https://ejemplo.atlassian.net",
+  "actualizado": "2026-01-01",
+  "fuente": "Catálogo inventado para las pruebas: no es de ningún sistema real",
+  "tipos": [
+    {
+      "id": "1",
+      "nombre": "Épica"
+    },
+    {
+      "id": "2",
+      "nombre": "Historia"
+    },
+    {
+      "id": "3",
+      "nombre": "Defecto"
+    },
+    {
+      "id": "4",
+      "nombre": "Historia de Soporte"
+    },
+    {
+      "id": "5",
+      "nombre": "Subtarea",
+      "subtarea": true
+    }
+  ],
+  "prioridades": {
+    "porDefecto": "2",
+    "nota": "Se pasan por NOMBRE (p. ej. \"2-Should have\").",
+    "opciones": [
+      {
+        "id": "1",
+        "valor": "1-Must have",
+        "alias": [
+          "must",
+          "alta"
+        ]
+      },
+      {
+        "id": "2",
+        "valor": "2-Should have",
+        "alias": [
+          "should",
+          "media"
+        ]
+      },
+      {
+        "id": "3",
+        "valor": "3-Could have",
+        "alias": [
+          "could",
+          "baja"
+        ]
+      },
+      {
+        "id": "4",
+        "valor": "4-Won't have",
+        "alias": [
+          "wont"
+        ]
+      }
+    ]
+  },
+  "campos": [
+    {
+      "id": "customfield_10964",
+      "nombre": "Producto",
+      "alias": [
+        "producto"
+      ],
+      "tipo": "select",
+      "escritura": "opcion-id",
+      "formato": {
+        "id": "<id de opción>"
+      },
+      "enTipos": {
+        "Épica": "obligatorio",
+        "Historia": "obligatorio",
+        "Defecto": "opcional",
+        "Historia de Soporte": "obligatorio",
+        "Subtarea": "opcional"
+      },
+      "opciones": [
+        {
+          "id": "17474",
+          "valor": "ALFA CORE",
+          "alias": [
+            "core"
+          ]
+        },
+        {
+          "id": "17472",
+          "valor": "ALFA SALUD",
+          "alias": [
+            "salud"
+          ]
+        },
+        {
+          "id": "19635",
+          "valor": "ALFA Generales",
+          "alias": [
+            "generales"
+          ]
+        },
+        {
+          "id": "17480",
+          "valor": "ALFA VIDA",
+          "alias": [
+            "vida"
+          ]
+        },
+        {
+          "id": "17481",
+          "valor": "ALFA HOGAR",
+          "alias": [
+            "hogar"
+          ]
+        },
+        {
+          "id": "17482",
+          "valor": "ALFA AUTOS",
+          "alias": [
+            "autos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "customfield_10718",
+      "nombre": "Equipo de trabajo",
+      "alias": [
+        "equipo"
+      ],
+      "tipo": "select",
+      "escritura": "opcion-id",
+      "formato": {
+        "id": "<id de opción>"
+      },
+      "enTipos": {
+        "Historia": "opcional",
+        "Defecto": "opcional",
+        "Historia de Soporte": "opcional",
+        "Subtarea": "opcional"
+      },
+      "opciones": [
+        {
+          "id": "87728",
+          "valor": "Equipo Uno",
+          "alias": [
+            "uno"
+          ]
+        },
+        {
+          "id": "87730",
+          "valor": "Equipo Dos",
+          "alias": [
+            "dos"
+          ]
+        },
+        {
+          "id": "87731",
+          "valor": "Equipo Tres"
+        }
+      ]
+    },
+    {
+      "id": "customfield_10577",
+      "nombre": "Aplicación",
+      "alias": [
+        "aplicacion"
+      ],
+      "tipo": "select",
+      "escritura": "opcion-id",
+      "formato": {
+        "id": "<id de opción>"
+      },
+      "enTipos": {
+        "Historia": "opcional",
+        "Defecto": "opcional",
+        "Historia de Soporte": "opcional"
+      },
+      "opciones": [
+        {
+          "id": "87729",
+          "valor": "A0001_PORTAL WEB",
+          "alias": [
+            "portal web",
+            "a0001"
+          ]
+        },
+        {
+          "id": "14924",
+          "valor": "A0002_PLATAFORMA",
+          "alias": [
+            "plataforma",
+            "plat"
+          ]
+        },
+        {
+          "id": "14971",
+          "valor": "A0003_GESTION DOCUMENTAL"
+        }
+      ]
+    },
+    {
+      "id": "customfield_10760",
+      "nombre": "Id proyecto / Trabajo",
+      "alias": [
+        "id proyecto"
+      ],
+      "tipo": "select",
+      "escritura": "opcion-id",
+      "formato": {
+        "id": "<id de opción>"
+      },
+      "enTipos": {
+        "Épica": "opcional",
+        "Historia": "obligatorio",
+        "Defecto": "opcional",
+        "Subtarea": "opcional"
+      },
+      "opciones": [
+        {
+          "id": "25458",
+          "valor": "Norte"
+        },
+        {
+          "id": "27734",
+          "valor": "Sur"
+        },
+        {
+          "id": "21249",
+          "valor": "Honduras"
+        },
+        {
+          "id": "28028",
+          "valor": "Proyecto 28028"
+        }
+      ]
+    },
+    {
+      "id": "customfield_11021",
+      "nombre": "País / Entidad",
+      "alias": [
+        "pais",
+        "entidad"
+      ],
+      "tipo": "select",
+      "escritura": "opcion-id",
+      "formato": {
+        "id": "<id de opción>"
+      },
+      "enTipos": {
+        "Historia": "opcional"
+      },
+      "opciones": [
+        {
+          "id": "19667",
+          "valor": "Honduras",
+          "alias": [
+            "hn"
+          ]
+        },
+        {
+          "id": "19668",
+          "valor": "Uruguay",
+          "alias": [
+            "uy"
+          ]
+        },
+        {
+          "id": "19670",
+          "valor": "Este",
+          "alias": [
+            "es"
+          ]
+        },
+        {
+          "id": "74656",
+          "valor": "Norte",
+          "alias": [
+            "nor"
+          ]
+        }
+      ]
+    }
+  ],
+  "avisos": [
+    "País / Entidad (customfield_11021) NO tiene opción para Sur: no inventes un id; pregunta al PM (o déjalo vacío)."
+  ]
+}

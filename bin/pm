@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// CLI de Atalaya. Uso: node bin/pm <comando> … (en Windows también bin\pm.cmd). `node bin/pm help` para la ayuda.
+import { ROOT } from "../tools/root.mjs";
+
+const [cmd, ...resto] = process.argv.slice(2);
+const flags = new Map();
+const pos = [];
+for (let i = 0; i < resto.length; i++) {
+  const a = resto[i];
+  if (a.startsWith("--")) {
+    const [k, v] = a.slice(2).split(/=(.*)/s);
+    if (v !== undefined) flags.set(k, [...(flags.get(k) || []), v]);
+    else if (resto[i + 1] && !resto[i + 1].startsWith("--")) flags.set(k, [...(flags.get(k) || []), resto[++i]]);
+    else flags.set(k, [...(flags.get(k) || []), true]);
+  } else pos.push(a);
+}
+const sub = pos.shift();
+const flag = (k) => flags.get(k)?.[0];
+const json = flags.has("json");
+const out = (v, texto) => console.log(json || texto === undefined ? JSON.stringify(v, null, 2) : texto);
+
+const AYUDA = `Atalaya — CLI
+
+  pm app [--port 4810]                 arranca la app (http://127.0.0.1:4810)
+  pm gateway                           pasarela MCP por stdio (la usan Claude Desktop y la pestaña Code)
+  pm hook                              entrada de los hooks de la pestaña Code (lee JSON por stdin)
+
+  pm cartera [ver]                     árbol de grupos y proyectos
+  pm cartera nodo <id|nombre|alias>    ficha efectiva de un nodo (con herencia y ámbito Jira)
+  pm cartera ejemplo                   crea la cartera de ejemplo (PROGRAMA ALFA + INDEPENDIENTE)
+  pm eventos [--n 20]                  últimos eventos del registro de actividad
+
+  pm claude estado|registrar|quitar    conecta Atalaya con Claude Desktop por su configuración (sin extensión)
+
+  pm plugin list|market [--json]
+  pm plugin install|update|remove|enable|disable|test|run <id>
+  pm plugin config <id> [--set CLAVE=valor …] [--secret CLAVE]   (el secreto se lee de stdin)
+`;
+
+async function leerStdin() {
+  let s = "";
+  for await (const c of process.stdin) s += c;
+  return s.replace(/\r?\n$/, "");
+}
+
+async function plugin() {
+  const plugins = await import("../tools/plugins.mjs");
+  const catalog = await import("../tools/plugin-catalog.mjs");
+  const id = pos[0];
+  const log = (l) => process.stderr.write(`${l}\n`);
+  switch (sub) {
+    case "list": {
+      const r = plugins.list(ROOT, { catalog: catalog.catalogForUpdates(ROOT) });
+      return out(r, r.plugins.map((p) => `${p.id.padEnd(18)} ${p.version.padEnd(9)} ${p.status}${p.missing?.length ? ` (falta: ${p.missing.join(", ")})` : ""}${p.error ? ` — ${p.error}` : ""}`).join("\n") || "(ningún plugin instalado)");
+    }
+    case "market":
+    case "catalog": {
+      const r = catalog.getCatalog(ROOT);
+      return out(r, r.plugins.map((p) => `${p.id.padEnd(18)} ${String(p.latest).padEnd(9)} ${p.installed ? `instalado ${p.installed}` : "—"}${p.error ? `  ERROR: ${p.error}` : ""}`).join("\n"));
+    }
+    case "install": return out(await catalog.install(ROOT, { id }, { log }), `Instalado ${id}`);
+    case "ensure": {
+      // Lo usa el instalador: instala los que falten y actualiza los que tengan versión nueva en el market.
+      const resultado = {};
+      const market = catalog.getCatalog(ROOT).plugins;
+      for (const pid of pos) {
+        const m = market.find((x) => x.id === pid);
+        try {
+          if (!m) resultado[pid] = "no está en el market";
+          else if (!m.installed) { await catalog.install(ROOT, { id: pid }, { log }); resultado[pid] = "instalado"; }
+          else if (plugins.compareVersions(m.latest, m.installed) > 0) { await catalog.update(ROOT, pid, {}, { log }); resultado[pid] = `actualizado a ${m.latest}`; }
+          else resultado[pid] = `ya estaba (${m.installed})`;
+        } catch (e) { resultado[pid] = `ERROR: ${e.message}`; process.exitCode = 2; }
+      }
+      return out(resultado, Object.entries(resultado).map(([k, v]) => `${k}: ${v}`).join("\n"));
+    }
+    case "update": return out(await catalog.update(ROOT, id, {}, { log }), `Actualizado ${id}`);
+    case "remove": return out(catalog.remove(ROOT, id, { purgeSecrets: flags.has("purge-secrets") }), `Desinstalado ${id}`);
+    case "enable": return out(plugins.enable(ROOT, id), `Activado ${id}`);
+    case "disable": return out(plugins.disable(ROOT, id), `Desactivado ${id}`);
+    case "test": { const r = await plugins.test(ROOT, id); out(r, r.output); process.exitCode = r.ok ? 0 : 1; return; }
+    case "run": return plugins.run(ROOT, id);
+    case "config": {
+      const values = Object.fromEntries((flags.get("set") || []).map((kv) => String(kv).split(/=(.*)/s).slice(0, 2)));
+      const secrets = {};
+      for (const k of flags.get("secret") || []) secrets[k] = await leerStdin();
+      const r = plugins.setConfig(ROOT, id, { values, secrets });
+      return out(r, `${id}: ${r.status}${r.missing?.length ? ` (falta: ${r.missing.join(", ")})` : ""}`);
+    }
+    default: console.log(AYUDA); process.exitCode = 1;
+  }
+}
+
+async function main() {
+  switch (cmd) {
+    case "app": {
+      const { arrancarApp } = await import("../app/server/index.mjs");
+      return arrancarApp({ port: Number(flag("port")) || undefined });
+    }
+    case "gateway": {
+      const { crearPasarela } = await import("../gateway/index.mjs");
+      return crearPasarela().iniciar();
+    }
+    case "hook": {
+      const { ejecutarHook } = await import("../tools/hook.mjs");
+      await ejecutarHook();
+      return;
+    }
+    case "cartera": {
+      const cartera = await import("../tools/cartera.mjs");
+      if (sub === "ejemplo") { const c = cartera.crearEjemplo(ROOT); return out(c, c.length ? `Creado: ${c.join(", ")}` : "La cartera de ejemplo ya existía"); }
+      const arbol = cartera.cargar(ROOT);
+      if (sub === "nodo") {
+        const r = cartera.buscar(arbol, pos.join(" "));
+        if (!r.nodo) { console.error(r.candidatos?.length ? `Ambiguo: ${r.candidatos.map((c) => c.id).join(", ")}` : "No encontrado"); process.exitCode = 1; return; }
+        return out({ ...cartera.efectivo(arbol, r.nodo.id), ambito: cartera.ambitoTrabajo(arbol, r.nodo.id) });
+      }
+      const pinta = (id, pre = "") => { const n = arbol.nodos.get(id); return [`${pre}${n.tipo === "grupo" ? "▸" : "•"} ${n.nombre}  (${n.id})`, ...n.hijos.flatMap((h) => pinta(h, `${pre}   `))]; };
+      const texto = [...arbol.raiz.flatMap((id) => pinta(id)), ...arbol.errores.map((e) => `⚠ ${e}`)].join("\n") || "(cartera vacía: `pm cartera ejemplo` crea una de ejemplo)";
+      return out(cartera.arbolPlano(arbol), texto);
+    }
+    case "eventos": {
+      const eventos = await import("../tools/eventos.mjs");
+      const evs = eventos.leer(ROOT, { limite: Number(flag("n")) || 20 });
+      return out(evs, evs.map((e) => `${e.ts}  ${e.fuente.padEnd(8)} ${String(e.tipo).padEnd(16)} ${e.tool || e.peticion || e.respuesta || e.error || ""}`.slice(0, 200)).join("\n"));
+    }
+    case "claude": {
+      // Conexión con Claude Desktop por su fichero de configuración (sin extensión)
+      const cd = await import("../tools/claude-desktop.mjs");
+      if (sub === "registrar") {
+        const r = cd.registrar({ root: ROOT, nodeExe: flag("node") || process.execPath });
+        return out(r, r.cambiado ? `Atalaya registrado en ${r.fichero}${r.copia ? `\nCopia de seguridad: ${r.copia}` : ""}\nCierra Claude Desktop del todo (también desde el área de notificación) y vuelve a abrirlo.` : `Atalaya ya estaba registrado en ${r.fichero}`);
+      }
+      if (sub === "quitar") {
+        const r = cd.quitar();
+        return out(r, r.cambiado ? `Atalaya quitado de ${r.fichero}. Reinicia Claude Desktop.` : "Atalaya no estaba registrado en Claude Desktop");
+      }
+      const e = cd.estado({ root: ROOT });
+      return out(e, !e.encontrado ? "No se encuentra la configuración de Claude Desktop en este equipo"
+        : `${e.fichero} (${e.tipo})\n${e.registrado ? `Atalaya registrado${e.estaCarpeta ? " (esta carpeta)" : ` en OTRA carpeta: ${e.raiz}`}` : "Atalaya no está registrado"}${e.error ? `\n⚠ ${e.error}` : ""}`);
+    }
+    case "plugin": return plugin();
+    case undefined:
+    case "help":
+    case "--help": console.log(AYUDA); return;
+    default: console.error(`Comando desconocido: ${cmd}\n`); console.log(AYUDA); process.exitCode = 1;
+  }
+}
+
+main().catch((e) => { console.error(e.message || e); process.exitCode = e.status && e.status < 500 ? 2 : 1; });

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "atalaya": {
+      "command": "node",
+      "args": ["gateway/index.mjs"],
+      "env": { "ATALAYA_LANZADOR": "code" }
+    }
+  }
+}

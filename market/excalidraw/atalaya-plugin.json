@@ -1,0 +1,132 @@
+{
+  "manifestVersion": 1,
+  "id": "excalidraw",
+  "name": "Excalidraw",
+  "version": "0.3.5",
+  "description": "Dibuja y organiza los diagramas de tu proyecto sin salir de Atalaya: editor Excalidraw embebido con carpetas y autoguardado en ficheros versionables. Los agentes pueden leer diagramas, crear otros nuevos y exportarlos a SVG para incrustarlos en las specs de un cambio.",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "requirements": [
+    "Node.js ≥ 20",
+    "Navegador moderno para el editor (http://localhost:<puerto>)"
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ]
+  },
+  "config": [
+    {
+      "key": "DIAGRAMS_DIR",
+      "label": "Carpeta de diagramas",
+      "type": "string",
+      "default": "diagrams",
+      "help": "Relativa a la raíz de Atalaya (o absoluta). Cada subcarpeta es una carpeta del navegador de diagramas."
+    },
+    {
+      "key": "PORT",
+      "label": "Puerto del editor independiente",
+      "type": "number",
+      "default": 4590,
+      "help": "Solo para el modo independiente (npm run serve) o SERVE_UI. Dentro de Atalaya la pantalla usa un puerto libre asignado por el dashboard."
+    },
+    {
+      "key": "SERVE_UI",
+      "label": "Servir también el editor desde el MCP",
+      "type": "boolean",
+      "default": false,
+      "help": "Normalmente no hace falta: la pantalla «Diagramas» del dashboard lo arranca. Actívalo para tener el editor en http://localhost:<puerto> mientras opencode esté abierto."
+    }
+  ],
+  "env": {
+    "EXCALIDRAW_DIAGRAMS_DIR": "DIAGRAMS_DIR",
+    "EXCALIDRAW_PORT": "PORT",
+    "EXCALIDRAW_SERVE_UI": "SERVE_UI"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}",
+      "--test-connection"
+    ],
+    "timeoutMs": 10000
+  },
+  "ui": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--ui",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "startTimeoutMs": 15000,
+    "screens": [
+      {
+        "id": "diagramas",
+        "title": "Diagramas",
+        "icon": "pen-tool",
+        "path": "/",
+        "description": "Dibuja y recorre los diagramas de Atalaya organizados en carpetas"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "excalidraw_editor_url",
+      "description": "Devuelve la URL del editor web (y de un diagrama concreto) y arranca el servidor si no está levantado."
+    },
+    {
+      "name": "excalidraw_list",
+      "description": "Lista el árbol de carpetas y diagramas (.excalidraw) guardados en Atalaya."
+    },
+    {
+      "name": "excalidraw_read",
+      "description": "Lee un diagrama: resumen de sus elementos y textos, o el JSON completo."
+    },
+    {
+      "name": "excalidraw_save",
+      "description": "Crea o sobrescribe un diagrama .excalidraw en una carpeta (modifica ficheros de diagramas)."
+    },
+    {
+      "name": "excalidraw_export",
+      "description": "Exporta un diagrama a SVG en changes/<id>/excalidraw/ para incrustarlo en una spec (modifica ficheros del cambio)."
+    },
+    {
+      "name": "excalidraw_mkdir",
+      "description": "Crea una carpeta de diagramas (modifica ficheros de diagramas)."
+    },
+    {
+      "name": "excalidraw_delete",
+      "description": "Borra un diagrama o una carpeta vacía (modifica ficheros de diagramas)."
+    }
+  ],
+  "agents": [
+    "agents/excalidraw.md"
+  ],
+  "skills": [
+    "skills/excalidraw-usage"
+  ],
+  "artifacts": {
+    "dir": "excalidraw"
+  },
+  "manual": "MANUAL.md",
+  "tags": [
+    "diagramas",
+    "excalidraw",
+    "ui"
+  ]
+}

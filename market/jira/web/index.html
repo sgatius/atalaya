@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es" data-mode="dark" data-theme="graphite">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jira · Atalaya</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" data-ico="jira" aria-hidden="true"></span> Jira</div>
+    <nav class="seg" id="tabs" role="tablist" aria-label="Vistas">
+      <button role="tab" data-view="mirror" class="on" aria-selected="true"><span data-ico="file"></span> Espejo</button>
+      <button role="tab" data-view="backlog" aria-selected="false"><span data-ico="list"></span> Backlog</button>
+      <button role="tab" data-view="board" aria-selected="false"><span data-ico="board"></span> Tablero</button>
+      <button role="tab" data-view="config" aria-selected="false"><span data-ico="settings"></span> Configuración</button>
+    </nav>
+    <button id="project-btn" class="btn project-btn" title="Elegir proyecto de Jira"><span data-ico="folder"></span><span class="lbl">Elige un proyecto</span><span data-ico="chev-down"></span></button>
+    <button id="btn-fav" class="btn icon ghost star-btn hidden" title="Marcar como favorito" aria-label="Favorito"><span data-ico="star"></span></button>
+    <label class="hidden" id="board-wrap"><span class="sr">Board</span><select id="board" aria-label="Board"></select></label>
+    <span class="grow"></span>
+    <span class="kbd" title="Atajos: / buscar · j/k moverse · Enter abrir · Esc cerrar">/ · j k · Esc</span>
+    <button id="btn-notif" class="btn icon ghost" title="Novedades desde tu última visita" aria-label="Novedades"><span data-ico="bell"></span><span id="notif-count"></span></button>
+    <span id="session" class="session" role="status"><span>…</span></span>
+    <button id="btn-login" class="btn primary sm hidden">Iniciar sesión (SSO)</button>
+  </header>
+
+  <main>
+    <!-- Espejo -->
+    <section id="view-mirror" class="view">
+      <div class="toolbar mirror-toolbar">
+        <div class="ffield"><label for="mirror-view">Ver tablero</label><select id="mirror-view" title="Filtra el árbol por un tablero ya bajado (de cualquier proyecto) o muestra todo el proyecto"></select></div>
+        <div class="ffield"><label for="tree-filter">Buscar</label><div class="search"><span data-ico="search"></span><input id="tree-filter" type="search" placeholder="Clave o título…  ( / )"></div></div>
+        <div class="ffield"><label for="tree-reporter">Informador</label><select id="tree-reporter" class="people" data-field="reporter"><option value="">Todos</option></select></div>
+        <div class="ffield"><label for="tree-assignee">Asignado</label><select id="tree-assignee" class="people" data-field="assignee"><option value="">Todos</option></select></div>
+        <div class="ffield"><label for="tree-status">Estado</label><select id="tree-status"><option value="">Todos</option></select></div>
+        <div class="ffield"><label for="tree-origin">Origen</label><select id="tree-origin" title="Borradores generados a partir de esta épica/historia (padre, enlace o cambio de generación)"><option value="">Todos</option></select></div>
+        <div class="ffield"><span class="flabel">Propuestas</span><label class="dim ai-only" title="Mostrar solo ficheros con una propuesta de la IA pendiente"><input type="checkbox" id="tree-ai-only"> Con propuesta IA</label></div>
+        <div class="ffield"><span class="flabel">&nbsp;</span><button id="btn-expand" class="btn sm ghost" title="Expandir / contraer todo"><span data-ico="chev-down"></span> Expandir</button></div>
+        <span class="grow"></span>
+        <div class="pull-group" role="group" aria-label="Bajar desde Jira">
+          <div class="ffield"><label for="mirror-board">Tablero a bajar (no filtra)</label><select id="mirror-board" title="Destino de «Bajar»: qué tablero (o todo el proyecto) traer desde Jira. No filtra el árbol: para eso usa «Ver tablero»"></select></div>
+          <div class="ffield"><span class="flabel">&nbsp;</span><button id="btn-pull" class="btn" title="Bajar desde Jira el proyecto (o solo el tablero) elegido"><span data-ico="download"></span> Bajar</button></div>
+          <span id="mirror-board-hint" class="board-hint hidden" role="status"></span>
+        </div>
+      </div>
+      <div class="toolbar mirror-actions">
+        <span class="legend"><span class="dot dirty"></span> pendiente de subir <span class="dot conflict" style="margin-left:8px"></span> conflicto</span>
+        <span class="grow"></span>
+        <button type="button" id="btn-mirror-gen" class="btn sm hidden" title="Generar issues nuevas como borradores en el Espejo con una regla de generación (Configuración)"><span data-ico="ai"></span> Generar con Atalaya</button>
+        <button type="button" id="btn-mirror-ai" class="btn primary sm hidden" title="Lanzar un cambio con IA sobre las issues marcadas"><span data-ico="ai"></span> Cambio con IA</button>
+        <button id="btn-push-all" class="btn primary" title="Previsualizar la subida de todos los ficheros modificados"><span data-ico="upload"></span> Subir cambios</button>
+      </div>
+      <div id="pull-progress" class="progress hidden"><div class="bar"><span></span></div><div class="txt"></div></div>
+      <div class="glass panel"><div class="panel-body"><div id="tree" class="tree" role="tree" aria-label="Espejo Markdown"></div></div></div>
+    </section>
+
+    <!-- Backlog -->
+    <section id="view-backlog" class="view hidden">
+      <form id="filters" class="glass filters">
+        <div class="search"><span data-ico="search"></span><input name="text" type="search" placeholder="Texto o clave  ( / )" aria-label="Texto o clave"></div>
+        <select name="type" aria-label="Tipo"><option value="">Tipo</option><option>Epic</option><option>Historia</option><option>Story</option><option>Tarea</option><option>Task</option><option>Bug</option><option>Error</option></select>
+        <select name="status" aria-label="Estado"><option value="open">Abiertos</option><option value="">Todos</option></select>
+        <select name="assignee" class="people" data-field="assignee" aria-label="Asignado"><option value="">Asignado: todos</option><option value="me">Yo</option><option value="none">Sin asignar</option></select>
+        <select name="reporter" class="people" data-field="reporter" aria-label="Informador"><option value="">Informador: todos</option><option value="me">Yo</option></select>
+        <input name="epic" type="text" placeholder="Épica (CORE-1)" size="10" aria-label="Épica">
+        <select name="sprint" aria-label="Sprint"><option value="">Todos los sprints</option><option value="open">Sprint activo</option><option value="backlog">Sin sprint</option></select>
+        <input name="jql" type="text" class="jql" placeholder="JQL o texto (sustituye filtros)" aria-label="JQL">
+        <label class="dim" title="Envía el campo JQL tal cual aunque no tenga operadores"><input type="checkbox" name="mode" value="jql"> JQL</label>
+        <select id="saved-filter" title="Filtros guardados (favoritos de Jira y locales)" aria-label="Filtros guardados"><option value="">Filtros guardados…</option></select>
+        <button type="button" id="btn-save-filter" class="btn icon ghost" title="Guardar el JQL actual como filtro local" aria-label="Guardar filtro"><span data-ico="save"></span></button>
+        <button type="submit" class="btn primary"><span data-ico="filter"></span> Filtrar</button>
+      </form>
+      <div class="toolbar">
+        <span class="dim" style="font-size:12px">Agrupar</span>
+        <div class="seg" id="group-by" role="radiogroup" aria-label="Agrupar backlog">
+          <button type="button" data-g="" class="on">Nada</button>
+          <button type="button" data-g="sprint">Sprint</button>
+          <button type="button" data-g="epic">Épica</button>
+          <button type="button" data-g="status">Estado</button>
+        </div>
+        <span id="backlog-count" class="muted" style="font-size:12px"></span>
+        <span class="grow"></span>
+        <span class="muted sel-count" style="font-size:12px"></span>
+        <button type="button" class="btn primary sm ai-bulk hidden"><span data-ico="ai"></span> Cambio con IA</button>
+        <span class="muted" style="font-size:12px">Arrastra filas para reordenar (rank en Jira)</span>
+        <button type="button" id="btn-create" class="btn"><span data-ico="plus"></span> Crear issue</button>
+      </div>
+      <div class="glass panel"><div class="panel-body">
+        <table class="tbl"><thead><tr><th style="width:28px"><input type="checkbox" id="sel-all" class="sel-box" aria-label="Seleccionar todo lo visible" title="Seleccionar todo lo visible"></th><th style="width:28px"></th><th>Clave</th><th>Título</th><th>Estado</th><th class="hide-sm">Asignado</th><th class="hide-sm">Prio.</th><th>SP</th><th class="hide-sm">Padre</th></tr></thead><tbody id="backlog-body"></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- Tablero -->
+    <section id="view-board" class="view hidden">
+      <div class="toolbar">
+        <span id="sprint-name" class="chip accent"></span>
+        <div class="search"><span data-ico="search"></span><input id="board-filter" type="search" placeholder="Filtrar tarjetas…  ( / )" aria-label="Filtrar tarjetas"></div>
+        <select id="board-reporter" class="people" data-field="reporter" aria-label="Informador"><option value="">Informador: todos</option></select>
+        <select id="board-assignee" class="people" data-field="assignee" aria-label="Asignado"><option value="">Asignado: todos</option></select>
+        <span class="grow"></span>
+        <span class="muted sel-count" style="font-size:12px"></span>
+        <button type="button" class="btn primary sm ai-bulk hidden"><span data-ico="ai"></span> Cambio con IA</button>
+        <button id="btn-board-reload" class="btn sm ghost" title="Recargar"><span data-ico="refresh"></span> Recargar</button>
+      </div>
+      <div id="columns" class="columns"></div>
+    </section>
+
+    <!-- Configuración: reglas de generación globales (config/jira/rules) -->
+    <section id="view-config" class="view hidden">
+      <div class="toolbar">
+        <h2 class="cfg-title">Reglas de generación</h2>
+        <button id="btn-rules-help" class="btn icon sm ghost" title="¿Qué es una regla? Ayuda" aria-label="Ayuda sobre las reglas"><span data-ico="bulb"></span></button>
+        <span class="muted" style="font-size:12px">Qué issues genera «Generar con Atalaya» a partir de la selección del Espejo. Las reglas nuevas nacen como Borrador (solo en tu Atalaya); pulsa "Publicar" para que todo el equipo la use.</span>
+        <span class="grow"></span>
+        <button id="btn-rule-new" class="btn primary sm"><span data-ico="plus"></span> Nueva regla</button>
+      </div>
+      <div class="cfg">
+        <div id="rules-list" class="cfg-list" aria-label="Reglas"></div>
+        <div id="rule-editor" class="cfg-editor"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modals"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/md-editor.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

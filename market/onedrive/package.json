@@ -1,0 +1,22 @@
+{
+  "name": "atalaya-plugin-onedrive",
+  "version": "0.12.1",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node dist/index.js --test-connection",
+    "test:unit": "node --test dist/classic.test.js dist/links.test.js dist/sites.test.js dist/favorites.test.js dist/preview.test.js dist/atalaya-sources.test.js dist/session.test.js test/md-view.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright-core": "1.64.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,51 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Dependencias y compilados
+node_modules/
+app/web/node_modules/
+app/web/dist/
+dist/
+
+# Datos personales del PM (no se versionan; la sincronización de equipo es de la fase 3)
+cartera/*
+!cartera/README.md
+conocimiento/*
+!conocimiento/README.md
+
+# Estado local: eventos, fotos, contexto, sesiones SSO de plugins, espejo de Jira
+.pm/
+.atalaya/
+
+# Secretos de Atalaya y de plugins (único almacén: .env raíz; ver tools/secrets.mjs)
+.env
+.env.*
+!.env.example
+
+# Plugins instalados (copiados de market/<id> y compilados): no se versionan, aquí solo el README
+plugins/*
+!plugins/README.md
+
+# Skills instaladas por plugins activos (se regeneran desde plugins/<id>)
+.claude/skills/plugin-*
+.claude/settings.local.json
+
+# Market: se versiona el código fuente, nunca dependencias, compilados ni secretos
+market/*/node_modules
+market/*/dist
+market/*/.env
+
+# Cambios y documentos personales del PM
+changes/
+sources/
+
+# Configuración de cliente y plugins a medida: viven en cada equipo, no en el repositorio
+config/*
+!config/ejemplo/
+market/jenkins/
+
+# Notas internas de la revisión y términos privados para la comprobación previa a publicar
+docs/interno/
+.terminos-privados

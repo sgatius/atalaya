@@ -1,0 +1,79 @@
+{
+  "manifestVersion": 1,
+  "id": "mi-plugin",
+  "name": "Mi plugin",
+  "version": "0.1.0",
+  "manual": "MANUAL.md",
+  "description": "Describe en una línea qué hace el plugin",
+  "author": {
+    "name": "Mi equipo"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js"
+    ]
+  },
+  "config": [
+    {
+      "key": "BASE_URL",
+      "label": "URL del servicio",
+      "type": "url",
+      "required": true
+    },
+    {
+      "key": "API_TOKEN",
+      "label": "API token",
+      "type": "string",
+      "required": true,
+      "secret": true,
+      "help": "Dónde obtenerlo"
+    },
+    {
+      "key": "TIMEOUT_MS",
+      "label": "Timeout (ms)",
+      "type": "number",
+      "default": 30000
+    }
+  ],
+  "env": {
+    "MI_PLUGIN_BASE_URL": "BASE_URL",
+    "MI_PLUGIN_API_TOKEN": "API_TOKEN",
+    "MI_PLUGIN_TIMEOUT_MS": "TIMEOUT_MS"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--test-connection"
+    ],
+    "timeoutMs": 20000
+  },
+  "tools": [
+    {
+      "name": "mi_plugin_ping",
+      "description": "Comprueba la conexión con el servicio"
+    }
+  ],
+  "agents": [
+    "agents/mi-plugin.md"
+  ],
+  "skills": [
+    "skills/mi-plugin-usage"
+  ],
+  "artifacts": {
+    "dir": "mi-plugin"
+  },
+  "tags": [
+    "ejemplo"
+  ]
+}

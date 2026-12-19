@@ -1,0 +1,339 @@
+{
+  "manifestVersion": 1,
+  "id": "jira",
+  "name": "Jira",
+  "version": "2.27.1",
+  "description": "Gestiona tu Jira sin salir de Atalaya: conéctate con tu SSO (o pegando la cookie de sesión), descarga épicas, historias y tareas como Markdown, edítalas y sincronízalas de vuelta con previsualización de cambios, y trabaja el backlog y el tablero de sprint desde la pantalla del plugin. Los agentes también pueden buscar, crear, comentar, asignar y mover issues.",
+  "author": {
+    "name": "Equipo Atalaya"
+  },
+  "atalaya": ">=0.1.0",
+  "runtime": {
+    "type": "node",
+    "version": ">=20"
+  },
+  "requirements": [
+    "Node.js ≥ 20",
+    "Google Chrome o Microsoft Edge para el login SSO (o `npx playwright install chromium`)",
+    "Acceso a tu instancia de Jira (Atlassian Cloud)"
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ]
+  },
+  "gestion": {
+    "contrato": 1,
+    "sistema": "jira",
+    "nombre": "Jira",
+    "contenedor": "proyecto",
+    "capacidades": [
+      "epicas",
+      "iteraciones",
+      "estimacion",
+      "camposPersonalizados",
+      "transiciones",
+      "consultaNativa"
+    ],
+    "ambitoPor": [
+      "todo",
+      "epicas",
+      "etiquetas",
+      "area",
+      "hito",
+      "tablero",
+      "consulta"
+    ],
+    "prefijo": "jira_trabajo_",
+    "contenedorPatron": "^[A-Za-z][A-Za-z0-9_]*$",
+    "contenedorAyuda": "La clave del proyecto de Jira, la que va delante del número: de PRJA-5344, PRJA"
+  },
+  "config": [
+    {
+      "key": "BASE_URL",
+      "label": "URL de Jira",
+      "type": "url",
+      "required": true,
+      "help": "URL de tu Jira, p.ej. https://<tu-instancia>.atlassian.net (sin barra final). Obligatoria: sin ella el plugin no puede conectarse."
+    },
+    {
+      "key": "SESSION_TOKEN",
+      "label": "Cookie de sesión tenant.session.token (opcional)",
+      "type": "string",
+      "secret": true,
+      "help": "Hay dos formas de conectarse. (A) Recomendada, déjalo vacío: pulsa «Iniciar sesión (SSO)» en la pantalla Jira (o pide al agente jira_login); se abre Chrome/Edge, haces login con tu cuenta corporativa y la sesión se guarda sola dentro de Atalaya en .atalaya/jira/.session.json (ignorada por git). (B) Si el SSO no te funciona: abre tu Jira (la URL configurada arriba) en tu navegador con la sesión iniciada → F12 (DevTools) → Application (Chrome/Edge) o Almacenamiento (Firefox) → Cookies → la URL de tu Jira → copia el «Value» de la cookie tenant.session.token y pégalo aquí. Caduca: cuando falle, repite el paso. Una sesión SSO guardada tiene prioridad sobre este valor."
+    },
+    {
+      "key": "STORY_POINTS_FIELD",
+      "label": "Campo de story points",
+      "type": "string",
+      "default": "customfield_10016"
+    },
+    {
+      "key": "ACCEPTANCE_FIELD",
+      "label": "Campo de criterios de aceptación (id o nombre)",
+      "type": "string",
+      "help": "Opcional. Vacío = los criterios son la sección «Criterios de aceptación» dentro de la descripción."
+    }
+  ],
+  "env": {
+    "JIRA_BASE_URL": "BASE_URL",
+    "JIRA_SESSION_TOKEN": "SESSION_TOKEN",
+    "JIRA_STORY_POINTS_FIELD": "STORY_POINTS_FIELD",
+    "JIRA_ACCEPTANCE_FIELD": "ACCEPTANCE_FIELD"
+  },
+  "test": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--test-connection",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "timeoutMs": 660000
+  },
+  "ui": {
+    "args": [
+      "${pluginDir}/dist/index.js",
+      "--ui",
+      "--atalaya-root",
+      "${atalayaRoot}"
+    ],
+    "startTimeoutMs": 15000,
+    "screens": [
+      {
+        "id": "jira",
+        "title": "Jira",
+        "icon": "kanban",
+        "path": "/",
+        "description": "Espejo Markdown sincronizado con Jira, backlog (ordenar, sprints, filtros), tablero de sprint/kanban, edición de campos, enlaces, adjuntos, cambios de Atalaya y novedades"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "jira_login",
+      "description": "Comprueba la sesión y abre el inicio de sesión con SSO si hace falta"
+    },
+    {
+      "name": "jira_list_projects",
+      "description": "Lista los proyectos de Jira que ve el usuario"
+    },
+    {
+      "name": "jira_list_boards",
+      "description": "Lista los boards (filtrables por nombre o proyecto)"
+    },
+    {
+      "name": "jira_board_issues",
+      "description": "Issues de un board"
+    },
+    {
+      "name": "jira_issue_detail",
+      "description": "Detalle de un issue"
+    },
+    {
+      "name": "jira_subtasks",
+      "description": "Subtareas de un issue"
+    },
+    {
+      "name": "jira_comments",
+      "description": "Comentarios de un issue"
+    },
+    {
+      "name": "jira_attachments",
+      "description": "Lista los adjuntos de un issue"
+    },
+    {
+      "name": "jira_attachment_contents",
+      "description": "Descarga adjuntos a disco y devuelve su contenido"
+    },
+    {
+      "name": "jira_search",
+      "description": "Busca issues con JQL"
+    },
+    {
+      "name": "jira_issue_context",
+      "description": "Contexto completo para implementar un issue"
+    },
+    {
+      "name": "jira_active_sprint",
+      "description": "Issues del sprint activo"
+    },
+    {
+      "name": "jira_list_transitions",
+      "description": "Transiciones disponibles de un issue"
+    },
+    {
+      "name": "jira_transition_issue",
+      "description": "Cambia el estado de un issue (modifica Jira)"
+    },
+    {
+      "name": "jira_create_issue",
+      "description": "Crea un issue (modifica Jira)"
+    },
+    {
+      "name": "jira_add_comment",
+      "description": "Añade un comentario a un issue (modifica Jira)"
+    },
+    {
+      "name": "jira_update_issue",
+      "description": "Actualiza campos de un issue (modifica Jira)"
+    },
+    {
+      "name": "jira_search_users",
+      "description": "Busca usuarios de Jira"
+    },
+    {
+      "name": "jira_assign_issue",
+      "description": "Asigna un issue a un usuario (modifica Jira)"
+    },
+    {
+      "name": "jira_mirror_pull",
+      "description": "Baja al espejo Markdown local un proyecto (obligatorio), opcionalmente solo un tablero, o una épica/historia por clave (lee Jira, escribe en disco local)"
+    },
+    {
+      "name": "jira_mirror_tree",
+      "description": "Árbol del espejo Markdown con cambios pendientes y conflictos"
+    },
+    {
+      "name": "jira_mirror_read",
+      "description": "Lee el Markdown local de una épica o historia del espejo"
+    },
+    {
+      "name": "jira_mirror_push_preview",
+      "description": "Previsualiza la subida del espejo a Jira (cambios por campo y conflictos) y devuelve un planId"
+    },
+    {
+      "name": "jira_mirror_push_apply",
+      "description": "Aplica en Jira un plan de subida del espejo confirmado (modifica Jira)"
+    },
+    {
+      "name": "jira_create_atalaya_change",
+      "description": "Crea un cambio de Atalaya (changes/<id>/ con request.md y volcado jira/) desde una issue (no modifica Jira)"
+    },
+    {
+      "name": "jira_linked_changes",
+      "description": "Cambios de Atalaya vinculados a una issue"
+    },
+    {
+      "name": "jira_propose",
+      "description": "Modo documental: deja una propuesta (contenido .md completo) para una issue de un cambio kind: doc en changes/<id>/proposals/ (no toca el espejo ni Jira)"
+    },
+    {
+      "name": "jira_add_remote_link",
+      "description": "Añade un enlace web (remote link) a una issue (modifica Jira)"
+    },
+    {
+      "name": "jira_edit_fields",
+      "description": "Edita prioridad, etiquetas, story points, componentes y fix versions validando con editmeta (modifica Jira)"
+    },
+    {
+      "name": "jira_board_sprints",
+      "description": "Sprints activos y futuros de un board"
+    },
+    {
+      "name": "jira_move_to_sprint",
+      "description": "Mueve issues a un sprint o al backlog (modifica Jira)"
+    },
+    {
+      "name": "jira_rank_issues",
+      "description": "Ordena issues en el backlog antes o después de otra (modifica Jira)"
+    },
+    {
+      "name": "jira_favourite_filters",
+      "description": "Filtros guardados favoritos del usuario con su JQL"
+    },
+    {
+      "name": "jira_issue_links",
+      "description": "Enlaces de una issue y tipos de enlace disponibles"
+    },
+    {
+      "name": "jira_link_issues",
+      "description": "Enlaza dos issues (modifica Jira)"
+    },
+    {
+      "name": "jira_delete_issue_link",
+      "description": "Borra un enlace entre issues (modifica Jira)"
+    },
+    {
+      "name": "jira_add_attachment",
+      "description": "Sube un fichero local como adjunto de una issue (modifica Jira)"
+    },
+    {
+      "name": "jira_recent_changes",
+      "description": "Issues mías, vigiladas o vinculadas a cambios de Atalaya actualizadas desde una fecha"
+    },
+    {
+      "name": "jira_trabajo_sesion",
+      "description": "Estado de la sesión con Jira (contrato de gestión de Atalaya)"
+    },
+    {
+      "name": "jira_trabajo_buscar",
+      "description": "Buscar elementos de un ámbito en el modelo común (contrato de gestión de Atalaya)"
+    },
+    {
+      "name": "jira_trabajo_detalle",
+      "description": "Detalle de un elemento en el modelo común"
+    },
+    {
+      "name": "jira_trabajo_crear",
+      "description": "Crear un elemento validando contra createmeta (dryRun para simular)"
+    },
+    {
+      "name": "jira_trabajo_actualizar",
+      "description": "Actualizar un elemento validando contra editmeta (dryRun para simular)"
+    },
+    {
+      "name": "jira_trabajo_comentar",
+      "description": "Comentar un elemento"
+    },
+    {
+      "name": "jira_trabajo_estados",
+      "description": "Estado común y nativo y transiciones de un elemento"
+    },
+    {
+      "name": "jira_trabajo_cambiar_estado",
+      "description": "Cambiar el estado de un elemento por una transición"
+    },
+    {
+      "name": "jira_trabajo_iteraciones",
+      "description": "Sprints de un proyecto"
+    },
+    {
+      "name": "jira_trabajo_metadatos",
+      "description": "Tipos, prioridades y campos personalizados de un proyecto (para el catálogo de campos)"
+    },
+    {
+      "name": "jira_trabajo_contenedores",
+      "description": "Proyectos de Jira que ve el usuario (para asignar el espacio de un proyecto)"
+    },
+    {
+      "name": "jira_trabajo_valores",
+      "description": "Épicas, etiquetas, componentes, versiones o tableros para acotar un proyecto"
+    }
+  ],
+  "agents": [
+    "agents/jira.md"
+  ],
+  "skills": [
+    "skills/jira-usage"
+  ],
+  "artifacts": {
+    "dir": "jira"
+  },
+  "manual": "MANUAL.md",
+  "tags": [
+    "jira",
+    "atlassian",
+    "gestion",
+    "ui",
+    "backlog"
+  ]
+}

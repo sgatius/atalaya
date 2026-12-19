@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+# Cuaderno de pruebas de `npm run serve`
+.atalaya/
