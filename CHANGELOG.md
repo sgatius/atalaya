@@ -2,6 +2,10 @@
 
 Cada versión publicada, de la más nueva a la más antigua. El formato de versión es `MAYOR.MENOR.PARCHE`.
 
+## Sin publicar
+
+- Manual: la presentación ya describe lo que hace Atalaya hoy.
+
 ## 0.4.0 — 2026-12-19
 
 - **Apariencia**: cinco paletas para el modo claro y cinco para el oscuro, y la opción de seguir el modo del equipo.

@@ -24,9 +24,9 @@ Lo que conviene saber desde el principio:
 - **Todo se queda en tu portátil**, dentro de tu carpeta de Atalaya. Solo sale lo que Claude necesita para responderte y lo que se envía a los sistemas que conectas (tu sistema de gestión, SharePoint).
 - **Nada se escribe en tu sistema de gestión (Jira…) ni en SharePoint sin que lo confirmes.** Claude te enseña lo que va a hacer y espera a que digas que sí.
 
-> Esta es la **versión 0.1 (fase 0)**: cartera con grupos, conexión con tu sistema de gestión (Jira u otro), plugins,
-> actividad e instalación. «Mi semana», métricas, riesgos (RAID), informes y Excel llegan en las siguientes versiones
-> (ver el apartado 16).
+> **Qué puedes hacer hoy:** organizar tu cartera, ver cómo va cada proyecto (Mi semana, métricas, issues y evolución),
+> llevar riesgos, decisiones y memoria, sacar acciones de las actas, preparar informes y leer OneNote. Lo que todavía no
+> está, como Excel, va en el apartado 16. Tu versión sale en el menú, debajo de «Atalaya».
 
 ---
 
