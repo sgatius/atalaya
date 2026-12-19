@@ -9,6 +9,7 @@ import { z } from "zod";
 import { loadConfig, OneDrive, norm, checkSession, type Loc } from "./graph.js";
 import { startUi } from "./http.js";
 import { AtalayaSources } from "./atalaya-sources.js";
+import * as onenote from "./onenote.js";
 
 const VERSION = "0.12.1";
 const argv = process.argv.slice(2);
@@ -97,6 +98,14 @@ if (argv.includes("--ui")) {
       await od.logout();
       return "Sesión cerrada";
     }));
+
+  // OneNote de escritorio (solo lectura)
+  server.registerTool("onenote_notebooks", { title: "Cuadernos de OneNote", description: "Cuadernos, secciones y páginas de OneNote de escritorio (solo lectura)", inputSchema: {} },
+    wrap(async () => onenote.arbol()));
+  server.registerTool("onenote_recent", { title: "Notas recientes de OneNote", description: "Páginas de OneNote modificadas en los últimos días, con su cuaderno y sección", inputSchema: { days: z.number().int().min(1).max(365).default(7) } },
+    wrap(async ({ days }: { days: number }) => onenote.recientes(await onenote.arbol(), days)));
+  server.registerTool("onenote_page", { title: "Leer página de OneNote", description: "Contenido de una página de OneNote en Markdown (las casillas de tarea salen como «- [ ]»)", inputSchema: { id: z.string().describe("id de la página, de onenote_notebooks u onenote_recent") } },
+    wrap(async ({ id }: { id: string }) => onenote.pagina(id)));
 
   // Navegación de ubicaciones
   server.registerTool("onedrive_shared_with_me", { title: "Compartido conmigo", description: "Lista los elementos que otros han compartido con el usuario, con driveId/itemId para operar sobre ellos", inputSchema: { top: z.number().int().min(1).max(200).default(100) } },

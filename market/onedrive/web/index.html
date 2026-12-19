@@ -3,19 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneDrive</title>
+<title>Microsoft 365</title>
 <link rel="stylesheet" href="ui-kit.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="md-view.css">
 </head>
 <body>
 <header class="top">
-  <span class="brand"><span id="brandIcon"></span><strong>OneDrive</strong></span>
+  <span class="brand"><span id="brandIcon"></span><strong>Microsoft 365</strong></span>
   <span id="who" class="muted"></span>
   <span class="spacer"></span>
   <button id="atalayaUpdate" class="ghost" hidden title="Vuelve a descargar lo que cambió en OneDrive de todo lo añadido a Atalaya">⟳ Actualizar desde OneDrive</button>
   <button id="logout" class="ghost" hidden>Cerrar sesión</button>
 </header>
+
+<nav class="apps" aria-label="Aplicaciones de Microsoft 365">
+  <button class="app on" data-vista="archivos" aria-pressed="true" title="Se trabaja aquí mismo"><i style="background:#0f6cbd">D</i>OneDrive y SharePoint</button>
+  <button class="app" data-vista="onenote" aria-pressed="false" title="Tus cuadernos, aquí mismo"><i style="background:#7719aa">N</i>OneNote</button>
+  <a class="app" href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer" title="Abrir Outlook en otra pestaña"><i style="background:#0f6cbd">O</i>Outlook<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://outlook.office.com/calendar/" target="_blank" rel="noopener noreferrer" title="Abrir Calendario en otra pestaña"><i style="background:#0f6cbd">C</i>Calendario<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://teams.microsoft.com/" target="_blank" rel="noopener noreferrer" title="Abrir Teams en otra pestaña"><i style="background:#5b5fc7">T</i>Teams<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://word.cloud.microsoft/" target="_blank" rel="noopener noreferrer" title="Abrir Word en otra pestaña"><i style="background:#185abd">W</i>Word<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://excel.cloud.microsoft/" target="_blank" rel="noopener noreferrer" title="Abrir Excel en otra pestaña"><i style="background:#107c41">X</i>Excel<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://powerpoint.cloud.microsoft/" target="_blank" rel="noopener noreferrer" title="Abrir PowerPoint en otra pestaña"><i style="background:#c43e1c">P</i>PowerPoint<span aria-hidden="true">↗</span></a>
+  <a class="app" href="https://planner.cloud.microsoft/" target="_blank" rel="noopener noreferrer" title="Abrir Planner en otra pestaña"><i style="background:#31752f">Pl</i>Planner<span aria-hidden="true">↗</span></a>
+</nav>
+
+<section id="onenote" hidden>
+  <div class="on-layout">
+    <aside class="on-arbol">
+      <div class="on-cab"><b>Cuadernos</b><button id="onRefrescar" class="ghost mini">Actualizar</button></div>
+      <p id="onAviso" class="muted small"></p>
+      <div id="onArbol"></div>
+      <p class="small"><a href="https://www.onenote.com/notebooks" target="_blank" rel="noopener noreferrer">Abrir OneNote en la web ↗</a></p>
+    </aside>
+    <article class="on-pagina">
+      <div id="onAcciones" class="on-acciones" hidden>
+        <label>Proyecto <select id="onProyecto"></select></label>
+        <button id="onActa" class="primary">Sacar acciones</button>
+        <span id="onResultado" class="muted" role="status"></span>
+      </div>
+      <h2 id="onTitulo">Elige una página</h2>
+      <p id="onFecha" class="muted small"></p>
+      <div id="onTexto"></div>
+    </article>
+  </div>
+</section>
 
 <section id="login" class="empty card" hidden>
   <div class="big-icon" id="loginIcon"></div>
@@ -80,5 +113,6 @@
 <script src="ui-kit.js"></script>
 <script type="module" src="md-view.js"></script>
 <script src="app.js"></script>
+<script type="module" src="onenote.js"></script>
 </body>
 </html>

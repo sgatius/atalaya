@@ -1,9 +1,9 @@
 {
   "manifestVersion": 1,
   "id": "onedrive",
-  "name": "OneDrive",
-  "version": "0.12.3",
-  "description": "Gestiona OneDrive, «Compartido conmigo» y bibliotecas de SharePoint (login por navegador con cookies de SharePoint, sin registro de aplicación; Graph opcional): explorar, buscar, leer, descargar, subir, crear, mover, compartir y eliminar",
+  "name": "Microsoft 365",
+  "version": "0.14.0",
+  "description": "Microsoft 365: gestiona OneDrive, «Compartido conmigo» y bibliotecas de SharePoint (login por navegador con cookies de SharePoint, sin registro de aplicación; Graph opcional): explorar, buscar, leer, descargar, subir, crear, mover, compartir y eliminar",
   "author": {
     "name": "Equipo Atalaya"
   },
@@ -28,6 +28,7 @@
     ]
   },
   "config": [
+    { "key": "ONENOTE_CUADERNOS", "label": "Cuadernos de OneNote que puede leer", "type": "string", "help": "Nombres separados por comas. Vacío: todos los cuadernos abiertos en OneNote de escritorio. Se lee en este equipo, sin pasar por la nube." },
     {
       "key": "AUTH_MODE",
       "label": "Autenticación",
@@ -82,6 +83,7 @@
   ],
   "env": {
     "ONEDRIVE_AUTH_MODE": "AUTH_MODE",
+    "ONENOTE_CUADERNOS": "ONENOTE_CUADERNOS",
     "ONEDRIVE_TENANT_URL": "TENANT_URL",
     "ONEDRIVE_COOKIE": "COOKIE",
     "ONEDRIVE_CLIENT_ID": "CLIENT_ID",
@@ -99,6 +101,9 @@
     "timeoutMs": 20000
   },
   "tools": [
+    { "name": "onenote_notebooks", "description": "Cuadernos, secciones y páginas de OneNote de escritorio (solo lectura)" },
+    { "name": "onenote_recent", "description": "Páginas de OneNote modificadas en los últimos días" },
+    { "name": "onenote_page", "description": "Contenido de una página de OneNote en Markdown" },
     { "name": "onedrive_login", "description": "Inicia sesión en OneDrive/SharePoint: abre Chrome/Edge para el SSO de Microsoft y guarda las cookies de sesión (modo cookies) o devuelve un código de dispositivo (modo graph)" },
     { "name": "onedrive_status", "description": "Estado de la sesión: usuario, tipo de unidad y cuota" },
     { "name": "onedrive_logout", "description": "Cierra la sesión local (borra la sesión guardada; no modifica OneDrive)" },
@@ -143,10 +148,11 @@
       "${atalayaRoot}"
     ],
     "startTimeoutMs": 15000,
+    "menu": { "texto": "Microsoft 365" },
     "screens": [
       {
         "id": "archivos",
-        "title": "OneDrive",
+        "title": "Microsoft 365",
         "path": "/",
         "description": "Explorador de OneDrive, Compartido conmigo y bibliotecas de SharePoint: navegar, subir, descargar, crear carpetas, renombrar, eliminar, «Añadir a Atalaya» y «Actualizar desde OneDrive»"
       }

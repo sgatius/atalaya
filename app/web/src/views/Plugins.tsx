@@ -174,7 +174,7 @@ function VistaConexiones() {
   );
 }
 
-export function PantallaPlugin({ id }: { id: string }) {
+export function PantallaPlugin({ id, titulo, desdeMenu }: { id: string; titulo?: string; desdeMenu?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [vuelta, setVuelta] = useState(0);
@@ -185,14 +185,14 @@ export function PantallaPlugin({ id }: { id: string }) {
   return (
     <div className="pantalla">
       <div className="barra">
-        <button className="btn sm" onClick={() => ir("plugins")}><ArrowLeft size={14} /> Plugins</button>
-        <b>{id}</b>
+        {!desdeMenu && <button className="btn sm" onClick={() => ir("plugins")}><ArrowLeft size={14} /> Plugins</button>}
+        <b>{titulo ?? id}</b>
         <span className="muted" style={{ flex: 1 }}>{url ?? ""}</span>
         <button className="btn sm" onClick={() => setVuelta((v) => v + 1)}><RefreshCw size={14} /> Recargar</button>
         {url && <a className="btn sm" href={url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> En otra pestaña</a>}
       </div>
       {error ? <div className="card error" style={{ margin: 20 }}>{error}<p className="muted">Comprueba en Plugins que el plugin está activo y configurado.</p></div>
-        : url ? <iframe key={url + vuelta} src={url} title={id} />
+        : url ? <iframe key={url + vuelta} src={url} title={titulo ?? id} />
         : <div className="empty"><Loader2 className="spin" /> Arrancando la pantalla…</div>}
     </div>
   );

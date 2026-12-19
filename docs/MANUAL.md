@@ -231,6 +231,8 @@ Lo que Claude haga mientras la app está cerrada queda registrado y lo verás en
 
 ## 6. Primer uso: bienvenida, tutorial y primeros pasos
 
+El menú de la izquierda se puede dejar solo con iconos con la flecha redonda de su borde; Atalaya lo recuerda.
+
 La primera vez que abres Atalaya aparece una **bienvenida** con dos opciones.
 
 **El tutorial** (Ayuda → Tutorial) tiene doce lecciones cortas con un diagrama animado:
@@ -646,7 +648,7 @@ Los plugins son las conexiones con tus herramientas. Claude los usa a través de
 | Plugin | Para qué |
 |---|---|
 | **Jira** | Tu sistema de gestión si es Jira: Claude lo usa con las herramientas comunes de trabajo (apartado 8) y con las suyas (tableros, backlog, sprints, espejo Markdown); crear y modificar con confirmación |
-| **OneDrive / SharePoint** | Explorar, buscar, leer, descargar y subir ficheros de OneDrive, «Compartido conmigo» y SharePoint/Teams (inicio de sesión con el navegador) |
+| **Microsoft 365** | Con su entrada en el menú. Accesos a Outlook, Teams y Office (se abren en otra pestaña) y, dentro de Atalaya, OneNote (leer, ver abajo), OneDrive y SharePoint: explorar, buscar, leer, descargar y subir ficheros de OneDrive, «Compartido conmigo» y SharePoint/Teams (inicio de sesión con el navegador) |
 | **Notas** | Cuaderno de notas y actas, con carpetas, editor enriquecido e historial |
 | **Excalidraw** | Diagramas: organigrama, arquitectura, roadmap visual |
 | **Figma** | Revisar diseños: frames, componentes, comentarios |
@@ -663,6 +665,19 @@ En **Plugins → Instalados** tienes, para cada plugin:
 | **Activar / Desactivar** | Claude lo ve o deja de verlo **al momento**, sin reiniciar |
 | **Abrir** | Abre su pantalla, si la tiene |
 | **Actualizar** | Aparece cuando hay una versión nueva |
+
+### OneNote
+
+En **Microsoft 365 → OneNote** ves los cuadernos abiertos en OneNote de escritorio y lees sus páginas (solo lectura).
+**Sacar acciones** guarda la página como acta de un proyecto: las casillas de tarea quedan como acciones propuestas.
+También puedes pedírselo a Claude: «¿qué he anotado en OneNote esta semana?».
+
+- Necesita Windows y OneNote de escritorio. No usa la nube ni pide permisos a IT.
+- En **Configurar** puedes limitar qué cuadernos lee. Vacío: todos los abiertos.
+- Lo que Claude lea de una página pasa a tu conversación con Claude.
+- No escribe en OneNote, y las imágenes y dibujos no se muestran.
+
+Algunos plugins, como **Microsoft 365**, añaden su entrada al menú cuando están activos; al desactivarlos desaparece.
 
 En **Plugins → Conexiones** están los sistemas de gestión que usa tu equipo (apartado 8).
 
@@ -794,6 +809,7 @@ distintas (dos Jira), porque cada plugin trabaja con una URL.
 
 Todavía **no** están; no los pidas a Claude como si existieran:
 
+- Escribir en OneNote, y leer correo, calendario o Teams desde Atalaya.
 - **Excel** (exportar, importar y plantillas), economía y previsión de horas y costes.
 - Semáforo con umbrales, plantilla corporativa de informes, y fechas límite e hitos del sistema.
 - Plugin de un segundo sistema (Azure DevOps o GitLab) y varias conexiones del mismo sistema.

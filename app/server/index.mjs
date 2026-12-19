@@ -50,6 +50,11 @@ const decodificar = (t) => { try { return decodeURIComponent(t); } catch { throw
 
 export const extensionFile = (root = ROOT) => path.join(root, "dist", "atalaya.mcpb");
 
+/** Entradas de menú de los plugins activos que la piden (manifest `ui.menu`). */
+function menuDePlugins(root) {
+  try { return plugins.activePlugins(root).filter((p) => p.menu).map((p) => ({ id: p.id, texto: p.menu })); } catch { return []; }
+}
+
 /** Lista de «Primeros pasos» (tutorial guiado de la pantalla de inicio). */
 export function primerosPasos(root = ROOT) {
   const evs = eventos.leer(root, { limite: 2000 });
@@ -124,7 +129,7 @@ function crearRutas(root, ui) {
     rutas.push({ metodo, re, claves, fn });
   };
 
-  ruta("GET", "/api/estado", () => ({ app: "atalaya", version: VERSION, raiz: root, extension: fs.existsSync(extensionFile(root)), primerosPasos: primerosPasos(root) }));
+  ruta("GET", "/api/estado", () => ({ app: "atalaya", version: VERSION, raiz: root, extension: fs.existsSync(extensionFile(root)), primerosPasos: primerosPasos(root), menu: menuDePlugins(root) }));
 
   // ---------- actividad ----------
   ruta("GET", "/api/eventos", ({ q }) => ({ eventos: eventos.leer(root, { limite: Math.min(1000, Number(q.get("limite")) || 200), sesion: q.get("sesion") || undefined, fuente: q.get("fuente") || undefined }) }));

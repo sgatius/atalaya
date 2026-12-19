@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Activity, Brain, ShieldAlert, GitPullRequest, BookOpen, FolderTree, Home, Moon, Plug, Sun } from "lucide-react";
+import { Activity, Brain, ShieldAlert, GitPullRequest, BookOpen, FolderTree, Home, Moon, ChevronLeft, LayoutGrid, Plug, Sun } from "lucide-react";
 import { api, type Estado } from "./api";
 import { ir, useCarga, useRuta } from "./ui";
 import AvisoActualizacion from "./AvisoActualizacion";
@@ -41,9 +41,16 @@ export default function App() {
   const ruta = useRuta();
   const [modo, cambiarModo] = useModo();
   const estado = useCarga(() => api<Estado>("/api/estado"));
+  // El menú se puede dejar solo con iconos; se recuerda
+  const [contraido, setContraido] = useState(() => leerLS("atalaya.menu") === "contraido");
+  const alternarMenu = () => { guardarLS("atalaya.menu", contraido ? "" : "contraido"); setContraido(!contraido); };
   const [bienvenida, setBienvenida] = useState(() => !leerLS("atalaya.bienvenida"));
   const seccion = ruta[0] === "nodo" ? "cartera" : ruta[0];
   const pendientes = estado.datos?.primerosPasos.filter((p) => !p.hecho).length ?? 0;
+  // Los plugins activos pueden añadir su entrada al menú (antes de «Plugins»)
+  const dePlugins = (estado.datos?.menu ?? []).map((m) => ({ id: `app/${m.id}`, texto: m.texto, icono: LayoutGrid }));
+  const corte = NAV.findIndex((n) => n.id === "plugins");
+  const menu = [...NAV.slice(0, corte), ...dePlugins, ...NAV.slice(corte)];
 
   const cerrarBienvenida = (destino?: string) => {
     guardarLS("atalaya.bienvenida", new Date().toISOString());
@@ -68,32 +75,34 @@ export default function App() {
   else if (seccion === "cambios") vista = <Cambios seleccion={ruta[1]} />;
   else if (seccion === "cartera") vista = <CarteraView seleccion={ruta[1]} pestana={ruta[2]} />;
   else if (seccion === "actividad") vista = <Actividad />;
+  else if (seccion === "app") vista = <PantallaPlugin key={ruta[1]} id={ruta[1]} titulo={estado.datos?.menu.find((m) => m.id === ruta[1])?.texto} desdeMenu />;
   else if (seccion === "plugins" && ruta[2] === "pantalla") vista = <PantallaPlugin id={ruta[1]} />;
   else if (seccion === "plugins") vista = <Plugins pestana={ruta[1]} onCambio={estado.recargar} />;
   else if (seccion === "ayuda") vista = <Ayuda seccion={ruta[1]} leccion={ruta[2]} />;
   else vista = <Inicio estado={estado.datos} recargar={estado.recargar} />;
 
   return (
-    <div className="app">
+    <div className={`app${contraido ? " contraido" : ""}`}>
       <aside className="side">
+        <button className="plegar" onClick={alternarMenu} aria-expanded={!contraido} title={contraido ? "Desplegar el menú" : "Contraer el menú"} aria-label={contraido ? "Desplegar el menú" : "Contraer el menú"}><ChevronLeft size={14} /></button>
         <div className="brand">
           <img src="/atalaya.svg" width={30} height={30} alt="" style={{ borderRadius: 8 }} />
-          <div>Atalaya<small>v{estado.datos?.version ?? "…"}</small></div>
+          <div className="texto">Atalaya<small>v{estado.datos?.version ?? "…"}</small></div>
         </div>
-        {NAV.map((n) => (
-          <a key={n.id} href={`#/${n.id}`} title={n.texto} aria-label={n.texto} className={`nav${seccion === n.id ? " on" : ""}`}>
-            <n.icono size={17} /> {n.texto}
+        {menu.map((n) => (
+          <a key={n.id} href={`#/${n.id}`} title={n.texto} aria-label={n.texto} className={`nav${(seccion === "app" ? `app/${ruta[1]}` : seccion) === n.id ? " on" : ""}`}>
+            <n.icono size={17} /> <span className="texto">{n.texto}</span>
             {n.id === "inicio" && pendientes > 0 && <span className="count">{pendientes} por hacer</span>}
           </a>
         ))}
         <div className="foot">
-          <button className="btn ghost sm" onClick={cambiarModo}>{modo === "dark" ? <Sun size={14} /> : <Moon size={14} />} Modo {modo === "dark" ? "claro" : "oscuro"}</button>
-          <span title={estado.datos?.raiz}>Carpeta: {estado.datos?.raiz.split(/[\\/]/).slice(-2).join("\\") ?? "…"}</span>
+          <button className="btn ghost sm" onClick={cambiarModo} title={modo === "dark" ? "Modo claro" : "Modo oscuro"} aria-label={modo === "dark" ? "Modo claro" : "Modo oscuro"}>{modo === "dark" ? <Sun size={14} /> : <Moon size={14} />} <span className="texto">Modo {modo === "dark" ? "claro" : "oscuro"}</span></button>
+          <span className="texto" title={estado.datos?.raiz}>Carpeta: {estado.datos?.raiz.split(/[\\/]/).slice(-2).join("\\") ?? "…"}</span>
         </div>
       </aside>
       <main className="main">
         <AvisoActualizacion />
-        {!bienvenida && ruta[2] !== "pantalla" && <Sesiones />}
+        {!bienvenida && ruta[2] !== "pantalla" && seccion !== "app" && <Sesiones />}
         <Suspense fallback={<div className="empty">Cargando…</div>}>{vista}</Suspense>
       </main>
       {bienvenida && seccion === "inicio" && <Bienvenida onClose={cerrarBienvenida} />}

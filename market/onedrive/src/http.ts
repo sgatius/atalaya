@@ -1,5 +1,6 @@
 // Pantalla del dashboard: explorador de OneDrive servido en 127.0.0.1:$ATALAYA_UI_PORT.
 // Las cookies/tokens nunca llegan al navegador: el servidor hace de proxy hacia SharePoint/Graph.
+import * as onenote from "./onenote.js";
 import http from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -52,7 +53,35 @@ export function startUi(od: OneDrive, port: number, ns?: AtalayaSources): Promis
       // Escrituras: exigir cabecera propia (no enviable cross-site sin preflight)
       if (req.method !== "GET" && req.headers["x-atalaya-onedrive"] !== "1") return send(res, 403, { error: "Falta cabecera" });
 
+      // La app de Atalaya (solo local): proyectos de la cartera y guardar una página como acta de uno de ellos
+      const atalaya = async (metodo: string, ruta: string, body?: unknown): Promise<any> => {
+        const base = process.env.ATALAYA_DASHBOARD_URL;
+        if (!base) throw new Error("Abre esta pantalla desde Atalaya para usar los proyectos");
+        const r = await fetch(base.replace(/\/+$/, "") + ruta, { method: metodo, headers: { "Content-Type": "application/json", "X-Atalaya": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const j: any = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || `Atalaya respondió ${r.status}`);
+        return j;
+      };
+
       switch (`${req.method} ${url.pathname}`) {
+        case "GET /api/onenote/tree":
+          return send(res, 200, await onenote.arbol());
+        case "GET /api/onenote/page":
+          return send(res, 200, await onenote.pagina(url.searchParams.get("id") || ""));
+        case "GET /api/onenote/proyectos": {
+          const c = await atalaya("GET", "/api/cartera");
+          const planos: { id: string; nombre: string }[] = [];
+          const recorre = (l: any[], prefijo: string) => { for (const n of l ?? []) { planos.push({ id: n.id, nombre: prefijo + n.nombre }); recorre(n.hijos, prefijo + n.nombre + " › "); } };
+          recorre(c.cartera, "");
+          return send(res, 200, { proyectos: planos });
+        }
+        case "POST /api/onenote/acta": {
+          const b = await readJson(req);
+          const p = await onenote.pagina(String(b.id || ""));
+          if (!p.texto.trim()) throw new Error("La página está vacía");
+          const r = await atalaya("POST", `/api/nodo/${encodeURIComponent(String(b.nodo || ""))}/actas`, { titulo: p.titulo || "Página de OneNote", fecha: p.modificada.slice(0, 10), texto: p.texto });
+          return send(res, 200, { acciones: r.acciones ?? 0 });
+        }
         case "GET /api/status": {
           const cfgError = od.configError();
           if (cfgError) return send(res, 200, { session: false, mode: od.cfg.mode, error: cfgError });

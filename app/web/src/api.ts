@@ -16,7 +16,7 @@ export type EstadoClaude = { encontrado: boolean; fichero?: string; tipo?: strin
 export type EntradaPapelera = { entrada: string; id: string; nombre: string; tipo: "grupo" | "proyecto"; ruta: string; padre: string | null; padreNombre: string | null; contenido: string[]; ejemplo: boolean; eliminado: string };
 export type ResultadoVaciado = { eliminados: string[]; conservados: { id: string; nombre: string; motivo: string }[] };
 export type Actualizacion = { activo: boolean; actual: string; ultima?: string; hay: boolean; url?: string; notas?: string; comprobado?: string };
-export type Estado = { app: string; version: string; raiz: string; extension: boolean; primerosPasos: Paso[] };
+export type Estado = { app: string; version: string; raiz: string; extension: boolean; primerosPasos: Paso[]; menu: { id: string; texto: string }[] };
 
 // Sistemas de gestión (Jira, Azure DevOps, GitLab…): contrato de gestión v1 (docs/contrato-gestion.md)
 export type Por = "todo" | "epicas" | "etiquetas" | "area" | "hito" | "tablero" | "consulta";

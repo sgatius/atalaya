@@ -2,6 +2,14 @@
 
 Cada versión publicada, de la más nueva a la más antigua. El formato de versión es `MAYOR.MENOR.PARCHE`.
 
+## 0.3.0 — 2026-12-19
+
+- Menú lateral contraíble, con transición.
+- Los plugins pueden añadir su entrada al menú. El plugin de OneDrive pasa a llamarse **Microsoft 365** (0.13.0); conserva su
+  configuración y sesión, y hay que actualizarlo desde Plugins. Su pantalla tiene accesos a Outlook, Teams y Office.
+- **OneNote** (0.14.0, solo lectura, con OneNote de escritorio): cuadernos y páginas dentro de Atalaya, «Sacar acciones» hacia
+  un proyecto, herramientas para Claude y un ajuste para limitar qué cuadernos puede leer.
+
 ## 0.2.0 — 2026-12-19
 
 - Issues agrupadas por épica, con las subtareas debajo de su historia.

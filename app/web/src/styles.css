@@ -234,10 +234,31 @@ a.tab { text-decoration: none; }
   .cartera, .leccion { grid-template-columns: 1fr; }
   .grid.dos { grid-template-columns: 1fr; }
 }
+/* Menú contraído: solo iconos (en ventanas estrechas va así siempre). Se pliega con una transición */
+.app { transition: grid-template-columns .28s var(--ease); }
+.side { position: relative; z-index: 6; min-width: 0; transition: padding .28s var(--ease); }
+.side .texto { overflow: hidden; white-space: nowrap; max-width: 190px; transition: opacity .18s, max-width .28s var(--ease); }
+.pantalla { transition: left .28s var(--ease); }
+.plegar { position: absolute; top: 24px; right: -12px; z-index: 5; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-solid); color: var(--muted); cursor: pointer; opacity: .75; transition: opacity .15s, color .15s; }
+.plegar:hover, .plegar:focus-visible { opacity: 1; color: var(--text); }
+.plegar svg { transition: transform .28s var(--ease); }
+.app.contraido { grid-template-columns: 64px 1fr; }
+.app.contraido .side { padding: 14px 8px; }
+.app.contraido .plegar svg { transform: rotate(180deg); }
+.app.contraido .brand { padding-left: 9px; padding-right: 0; gap: 0; }
+.app.contraido .side .texto { opacity: 0; max-width: 0; }
+.app.contraido .nav .count { display: none; }
+.app.contraido .nav { gap: 0; padding-left: 15px; padding-right: 0; }
+.app.contraido .side .foot { padding: 10px 0; }
+.app.contraido .side .foot .btn { gap: 0; justify-content: center; }
+.app.contraido .pantalla { left: 64px; }
+@media (prefers-reduced-motion: reduce) { .app, .side, .side .texto, .pantalla, .plegar svg { transition: none; } }
+
 @media (max-width: 820px) {
+  .plegar { display: none; }
   .app { grid-template-columns: 64px 1fr; }
   .side { padding: 14px 8px; }
-  .brand > div, .nav .count, .side .foot span { display: none; }
+  .side .texto, .nav .count { display: none; }
   .nav { font-size: 0; justify-content: center; padding: 10px; }
   .nav svg { font-size: 14px; }
   .side .foot .btn { font-size: 0; justify-content: center; }

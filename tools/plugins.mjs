@@ -243,6 +243,7 @@ export function getPlugin(root, id, { catalog, withManual = false } = {}) {
     tools: (m.tools || []).map((t) => ({ name: t.name, description: t.description || "" })),
     ...pa.describe(m, pluginDir(id, root)),
     screens: screensOf(m),
+    ...(m.ui?.menu?.texto && screensOf(m).length ? { menu: String(m.ui.menu.texto).slice(0, 30) } : {}),
     status, enabled: cfg.enabled, missing, ...(error ? { error } : {}), ...(updateAvailable ? { updateAvailable } : {}), fields,
     ...(withManual ? { manual: readManual(pluginDir(id, root), m) } : {}),
   };

@@ -95,3 +95,8 @@ La pantalla guarda Favoritos (botón «★ Guardar» junto a «Abrir enlace», �
 - Ficheros > 50 MB se saltan (`skipped`); formatos no extraíbles se copian igual. Ambas tools escriben en Atalaya:
   confirmación previa con la herramienta de preguntas.
 - En la pantalla: acción «Añadir a Atalaya» / «Actualizar desde OneDrive» en cada fila y botón global en la cabecera.
+
+## OneNote (solo lectura)
+
+- `onenote_recent` (días) para «qué he anotado»; `onenote_notebooks` para ver cuadernos; `onenote_page` para leer.
+- Lo que salga de las notas va donde toca: acta (`pm_acta_guardar`), RAID o memoria, sin copiar datos sensibles.

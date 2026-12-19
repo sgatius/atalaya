@@ -229,7 +229,7 @@ export const LECCIONES: Leccion[] = [
     titulo: "Plugins",
     resumen: "Instalar, configurar y activar conexiones",
     cajas: [
-      { id: "market", texto: "Market\nJira · OneDrive · Notas · Excalidraw\nFigma · Jenkins · Playwright", x: 2, y: 10, w: 34, h: 32 },
+      { id: "market", texto: "Market\nJira · Microsoft 365 · Notas · Excalidraw\nFigma · Jenkins · Playwright", x: 2, y: 10, w: 34, h: 32 },
       { id: "config", texto: "Configurar\n(URL, campos, secretos)", x: 42, y: 10, w: 26, h: 32, desde: 1 },
       { id: "activo", texto: "Activo:\nClaude ya lo usa", x: 74, y: 10, w: 24, h: 32, tipo: "ok", desde: 2 },
       { id: "pantalla", texto: "Pantalla del plugin\n(tablero Jira, OneDrive, Notas…)", x: 20, y: 62, w: 40, h: 26, desde: 3 },
@@ -239,7 +239,7 @@ export const LECCIONES: Leccion[] = [
       { foco: "market", texto: "En Plugins → Market están todos los plugins disponibles. «Instalar» los descarga y prepara en tu carpeta (tarda un minuto la primera vez)." },
       { foco: "config", texto: "En «Configurar» rellenas lo que pide cada uno. Los secretos (tokens, cookies) se guardan solo en el fichero .env de tu carpeta y nunca se muestran. «Guardar y probar» guarda lo escrito y comprueba que todo va bien." },
       { foco: "activo", texto: "Un plugin activo y configurado está disponible para Claude al instante, sin reiniciar nada. Desactívalo y Claude deja de verlo." },
-      { foco: "pantalla", texto: "Algunos plugins traen su pantalla (el tablero y backlog de Jira, OneDrive, Notas, Excalidraw): ábrela con «Abrir». Usan la misma sesión que Claude." },
+      { foco: "pantalla", texto: "Algunos plugins traen su pantalla (el tablero y backlog de Jira, Microsoft 365, Notas, Excalidraw): ábrela con «Abrir». Microsoft 365 añade además su entrada al menú y ahí puedes leer OneNote y sacar acciones de una página. Usan la misma sesión que Claude." },
     ],
   },
 ];

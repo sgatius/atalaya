@@ -1,6 +1,21 @@
-# OneDrive — Manual de usuario
+# Microsoft 365 — Manual de usuario
 
 ## Qué es
+Arriba tienes las aplicaciones de Microsoft 365. **OneDrive y SharePoint** (con los ficheros de Teams) se trabajan aquí
+mismo y Claude puede leerlos. **OneNote** se lee aquí mismo (ver abajo). **Outlook, Teams, Word, Excel, PowerPoint y Planner** se abren en otra
+pestaña: Microsoft no permite meterlas dentro de otra web, y Claude todavía no las lee desde Atalaya.
+
+## OneNote
+En **Microsoft 365 → OneNote** ves los cuadernos abiertos en OneNote de escritorio y lees sus páginas (solo lectura).
+**Sacar acciones** guarda la página como acta de un proyecto: las casillas de tarea quedan como acciones propuestas.
+También puedes pedírselo a Claude: «¿qué he anotado en OneNote esta semana?».
+
+- Necesita Windows y OneNote de escritorio. No usa la nube ni pide permisos a IT.
+- En **Configurar** puedes limitar qué cuadernos lee. Vacío: todos los abiertos.
+- Lo que Claude lea de una página pasa a tu conversación con Claude.
+- No escribe en OneNote, y las imágenes y dibujos no se muestran.
+Al activarlo aparece **Microsoft 365** en el menú de Atalaya.
+
 Conecta Atalaya con OneDrive, «Compartido conmigo», los equipos de Teams y las bibliotecas de SharePoint de tu empresa.
 Puedes explorar, buscar, leer, descargar y subir ficheros, crear carpetas, mover, compartir o eliminar (siempre con tu
 confirmación), y traer documentos a Documentos de Atalaya para que los agentes los tengan en cuenta.
