@@ -2,7 +2,7 @@
 
 Cada versión publicada, de la más nueva a la más antigua. El formato de versión es `MAYOR.MENOR.PARCHE`.
 
-## Sin publicar
+## 0.4.1 — 2026-12-19
 
 - Manual: la presentación ya describe lo que hace Atalaya hoy.
 
