@@ -2,7 +2,7 @@
 
 Cada versión publicada, de la más nueva a la más antigua. El formato de versión es `MAYOR.MENOR.PARCHE`.
 
-## Sin publicar
+## 0.4.0 — 2026-12-19
 
 - **Apariencia**: cinco paletas para el modo claro y cinco para el oscuro, y la opción de seguir el modo del equipo.
 - **Inicio**: cuatro cifras arriba (bloqueadas, paradas, riesgos vencidos y cerradas en 7 días) que llevan a su lista.

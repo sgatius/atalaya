@@ -1,6 +1,6 @@
 {
   "name": "atalaya",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Atalaya: copiloto de gestión de proyectos para project managers, sobre Claude Desktop (Claude Enterprise)",
   "type": "module",
