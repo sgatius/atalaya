@@ -63,6 +63,25 @@ function Formulario({ inicial, nodos, onClose, onGuardado }: { inicial: Form; no
   );
 }
 
+type Agrupar = "proyecto" | "gravedad" | "no";
+type Grupo = { clave: string; titulo: string; enlace?: string; entradas: Entrada[] };
+const GRAVEDAD = ["Gravedad alta (6 a 9)", "Gravedad media (3 a 5)", "Gravedad baja (1 o 2)", "Sin valorar", "Decisiones"];
+const gravedad = (e: Entrada) => (e.tipo === "decision" ? 4 : !e.severidad ? 3 : e.severidad >= 6 ? 0 : e.severidad >= 3 ? 1 : 2);
+const cuantas = (xs: Entrada[], f: (e: Entrada) => boolean) => xs.filter(f).length;
+
+/** Grupos de la lista. Por proyecto, primero los que tienen más cosas vencidas o sin acción. */
+function agrupar(entradas: Entrada[], por: Agrupar): Grupo[] {
+  if (por === "no") return [{ clave: "todo", titulo: "", entradas }];
+  if (por === "gravedad") return GRAVEDAD.map((titulo, i) => ({ clave: titulo, titulo, entradas: entradas.filter((e) => gravedad(e) === i) })).filter((g) => g.entradas.length);
+  const nodos = new Map<string, Grupo>();
+  for (const e of entradas) {
+    if (!nodos.has(e.nodo)) nodos.set(e.nodo, { clave: e.nodo, titulo: e.de, enlace: `#/nodo/${e.nodo}/seguimiento`, entradas: [] });
+    nodos.get(e.nodo)!.entradas.push(e);
+  }
+  const urgentes = (g: Grupo) => cuantas(g.entradas, (e) => e.vencida || e.sinAccion);
+  return [...nodos.values()].sort((a, b) => urgentes(b) - urgentes(a) || a.titulo.localeCompare(b.titulo, "es"));
+}
+
 export default function Raid({ nodo, compacto }: { nodo?: string; compacto?: boolean }) {
   const avisar = useAviso();
   const { datos, error: falloCarga, recargar } = useCarga(() => api<{ entradas: Entrada[]; avisos?: { id: string; proyecto: string; aviso: string }[] }>(`/api/raid${nodo ? `?nodo=${encodeURIComponent(nodo)}` : ""}`), [nodo]);
@@ -72,9 +91,15 @@ export default function Raid({ nodo, compacto }: { nodo?: string; compacto?: boo
   const [quitar, setQuitar] = useState<Entrada | null>(null);
   const [tipo, setTipo] = useState("");
   const [cerrados, setCerrados] = useState(false);
+  const [elegido, setElegido] = useState<string | null>(() => { try { return localStorage.getItem("atalaya.riesgos.grupo"); } catch { return null; } });
   if (!datos) return falloCarga ? <section className="card error">{falloCarga}</section> : null;
   const nodos = aplanar(cartera?.cartera ?? []);
   const visibles = datos.entradas.filter((e) => (!tipo || e.tipo === tipo) && (cerrados || e.estado !== "cerrado"));
+  // En un proyecto suelto no hay nada que agrupar por proyecto: va por gravedad
+  const unoSolo = !!nodo && datos.entradas.every((e) => e.nodo === nodo);
+  const por: Agrupar = elegido === "no" || elegido === "gravedad" ? elegido : unoSolo ? "gravedad" : "proyecto";
+  const elegir = (v: string) => { setElegido(v); try { localStorage.setItem("atalaya.riesgos.grupo", v); } catch {} };
+  const grupos = agrupar(visibles, por);
   const nuevo = (): Form => ({ nodo: nodo ?? nodos[0]?.id ?? "", tipo: tipo || "riesgo", titulo: "", descripcion: "", probabilidad: "", impacto: "", responsable: "", accion: "", fechaLimite: "", claves: "", estado: "abierto" });
   const editar = (e: Entrada): Form => ({ nodo: e.nodo, entrada: e.id, tipo: e.tipo, titulo: e.titulo, descripcion: e.descripcion ?? "", probabilidad: String(e.probabilidad ?? ""), impacto: String(e.impacto ?? ""), responsable: e.responsable ?? "", accion: e.accion ?? "", fechaLimite: e.fechaLimite ?? "", claves: (e.claves ?? []).join(", "), estado: e.estado });
   const poner = async (e: Entrada, estado: string, ok: string) => { try { await api(url(e.nodo, e.id), { method: "PUT", body: { estado } }); avisar(ok, "ok"); recargar(); } catch (x) { avisar((x as Error).message, "err"); } };
@@ -85,12 +110,13 @@ export default function Raid({ nodo, compacto }: { nodo?: string; compacto?: boo
         <h2 style={{ margin: 0 }}>{compacto ? "Riesgos y decisiones" : "Registro"} <span className="muted">({visibles.length})</span></h2>
         <div className="row">
           <select style={{ width: "auto" }} value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo"><option value="">Todos los tipos</option>{Object.entries(TIPO_RAID).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <select style={{ width: "auto" }} value={por} onChange={(e) => elegir(e.target.value)} aria-label="Agrupar">{!unoSolo && <option value="proyecto">Por proyecto</option>}<option value="gravedad">Por gravedad</option><option value="no">Sin agrupar</option></select>
           <label className="check"><input type="checkbox" checked={cerrados} onChange={(e) => setCerrados(e.target.checked)} /> Cerrados</label>
           <button className="btn sm primary" disabled={!nodos.length} onClick={() => setForm(nuevo())}><Plus size={14} /> Añadir</button>
         </div>
       </div>
       {datos.avisos?.map((a) => <div key={a.id} className="error">{a.proyecto}: {a.aviso}</div>)}
-      {visibles.length ? visibles.map((e) => (
+      {visibles.length ? grupos.map((g) => { const filas = g.entradas.map((e) => (
         <div key={`${e.nodo}/${e.id}`} className={`raid-fila${e.estado === "cerrado" ? " cerrada" : ""}`}>
           <div className="que">
             <div>
@@ -101,17 +127,31 @@ export default function Raid({ nodo, compacto }: { nodo?: string; compacto?: boo
             </div>
             {e.descripcion && <div className="text-2">{e.descripcion}</div>}
             <div className="muted">
-              {[nodo === e.nodo ? "" : e.de, e.responsable, e.fechaLimite ? `para el ${e.fechaLimite}` : "", e.accion ? `acción: ${e.accion}` : "", e.claves?.join(", ")].filter(Boolean).join(" · ")}
+              {[nodo === e.nodo || por === "proyecto" ? "" : e.de, e.responsable, e.fechaLimite ? `para el ${e.fechaLimite}` : "", e.accion ? `acción: ${e.accion}` : "", e.claves?.join(", ")].filter(Boolean).join(" · ")}
             </div>
           </div>
           <div className="row">
-            {e.estado === "propuesto" && <button className="btn sm primary" onClick={() => poner(e, "abierto", "Aceptado")}><Check size={13} /> Aceptar</button>}
+            {e.estado === "propuesto" && <button className="btn sm" onClick={() => poner(e, "abierto", "Aceptado")}><Check size={13} /> Aceptar</button>}
             {e.estado === "abierto" && <button className="btn sm" onClick={() => poner(e, "cerrado", "Cerrado")}><X size={13} /> Cerrar</button>}
             <button className="btn sm ghost" title="Editar" onClick={() => setForm(editar(e))}><Pencil size={13} /></button>
             <button className="btn sm ghost" title={e.estado === "propuesto" ? "Descartar" : "Eliminar"} onClick={() => setQuitar(e)}><Trash2 size={13} /></button>
           </div>
         </div>
-      )) : <p className="muted">Nada anotado. Añade una entrada o dile a Claude «anota como riesgo en …».</p>}
+      ));
+        if (por === "no") return <div key={g.clave}>{filas}</div>;
+        const vencidos = cuantas(g.entradas, (e) => e.vencida), sin = cuantas(g.entradas, (e) => e.sinAccion), porAceptar = cuantas(g.entradas, (e) => e.estado === "propuesto");
+        return (
+          <details key={`${por}/${g.clave}`} className="raid-grupo" open>
+            <summary><b>{g.titulo}</b> <span className="muted">({g.entradas.length})</span>{" "}
+              {vencidos > 0 && <span className="badge err">{vencidos} {vencidos === 1 ? "vencido" : "vencidos"}</span>}{" "}
+              {sin > 0 && <span className="badge err">{sin} sin acción</span>}{" "}
+              {porAceptar > 0 && <span className="badge warn">{porAceptar} por aceptar</span>}{" "}
+              {g.enlace && g.clave !== nodo && <a href={g.enlace} className="muted">Abrir ficha</a>}
+            </summary>
+            {filas}
+          </details>
+        );
+      }) : <p className="muted">Nada anotado. Añade una entrada o dile a Claude «anota como riesgo en …».</p>}
       {form && <Formulario inicial={form} nodos={nodos} onClose={() => setForm(null)} onGuardado={() => { setForm(null); recargar(); }} />}
       {quitar && (
         <Confirmar titulo={`${quitar.estado === "propuesto" ? "Descartar" : "Eliminar"} ${quitar.id}`} boton={quitar.estado === "propuesto" ? "Descartar" : "Eliminar"} peligro onNo={() => setQuitar(null)} onSi={() => eliminar(quitar)}>

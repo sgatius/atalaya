@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { MoreHorizontal, X } from "lucide-react";
 
 // ---------- avisos ----------
 type Aviso = { id: number; texto: string; tipo: "info" | "ok" | "err" };
@@ -77,6 +77,36 @@ export function Confirmar({ titulo, children, boton, peligro, onSi, onNo }: { ti
         <button className={`btn ${peligro ? "peligro" : "primary"}`} disabled={ocupado} onClick={async () => { setOcupado(true); try { await onSi(); } finally { setOcupado(false); } }}>{boton}</button>
       </div>
     </Modal>
+  );
+}
+
+// ---------- menú «⋯» ----------
+/** Acciones poco frecuentes detrás de un botón «⋯». Se cierra al elegir, al pulsar fuera y con Escape. */
+export function MenuMas({ opciones }: { opciones: { texto: string; icono?: ReactNode; peligro?: boolean; onClick: () => void }[] }) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    caja.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setAbierto(false); boton.current?.focus(); }
+      if (e.key === "Tab") setAbierto(false);
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      const xs = [...(caja.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+      xs[(xs.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1) + xs.length) % xs.length]?.focus();
+    };
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", tecla);
+    return () => { document.removeEventListener("pointerdown", fuera); document.removeEventListener("keydown", tecla); };
+  }, [abierto]);
+  return (
+    <div className="menu-mas" ref={caja}>
+      <button ref={boton} className="btn" aria-haspopup="menu" aria-expanded={abierto} title="Más acciones" aria-label="Más acciones" onClick={() => setAbierto(!abierto)}><MoreHorizontal size={15} /></button>
+      {abierto && <div className="menu-opciones" role="menu">{opciones.map((o) => <button key={o.texto} role="menuitem" className={o.peligro ? "error" : undefined} onClick={() => { boton.current?.focus(); setAbierto(false); o.onClick(); }}>{o.icono} {o.texto}</button>)}</div>}
+    </div>
   );
 }
 

@@ -311,7 +311,7 @@ INDEPENDIENTE            (proyecto)
 - **Agrupar más tarde:** si creaste proyectos sueltos y luego ves que van juntos, crea el grupo y márcalos en
   «Incluir proyectos que ya existen sin grupo»; o edita un proyecto y elige su **Grupo**. Conservan memoria y espejo.
 - **Un proyecto que crece:** edítalo y cambia su tipo a *Grupo*. Así podrás meterle subproyectos.
-- **Eliminar:** abre el nodo y pulsa **Eliminar**. Puedes **moverlo a la papelera** (se puede restaurar) o
+- **Eliminar:** abre el nodo, pulsa **⋯** (junto a «Editar») y elige **Eliminar**. Puedes **moverlo a la papelera** (se puede restaurar) o
   **eliminarlo definitivamente**: borra su carpeta (configuración, memoria, foto e historial de cifras), los cambios sobre
   sus issues y lo suyo que hubiera en la papelera; en un grupo, con todos sus proyectos. No se borran el registro de
   Actividad ni tus conversaciones con Claude.
@@ -406,6 +406,8 @@ El **Resumen**, calculado sobre las fotos del espejo de sus proyectos, muestra: 
 En el menú **Riesgos** (toda la cartera) y en cada ficha anotas **riesgos, incidencias, supuestos, dependencias y
 decisiones**. Un riesgo lleva probabilidad e impacto (severidad = producto, de 1 a 9), responsable, acción y fecha límite.
 
+- La lista se agrupa **por proyecto** (primero los que tienen más cosas vencidas o sin acción), **por gravedad** o sin agrupar;
+  Atalaya recuerda lo que elijas. Cada grupo dice cuántos hay vencidos, sin acción y por aceptar, y se puede plegar.
 - Se señala lo **vencido** y lo crítico (severidad 6 o más) **sin acción**; también salen en Mi semana.
 - Lo que Claude detecta en una conversación queda **propuesto**: lo aceptas o lo descartas. Si le dices «anótalo», entra
   ya abierto.

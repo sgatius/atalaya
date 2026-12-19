@@ -45,7 +45,7 @@ export const LECCIONES: Leccion[] = [
       { foco: "grupo", texto: "Un grupo agrupa proyectos: un programa, un cliente o una cuenta. Por ejemplo, PROGRAMA ALFA. Los grupos se pueden anidar (cliente → programa → proyectos)." },
       { foco: "sv", texto: "Dentro van los proyectos: NORTE, SUR y ESTE. Cada proyecto es lo que gestionas día a día, con su propio trabajo en el sistema de gestión, su memoria y sus cifras." },
       { foco: "hereda", texto: "Lo que defines en el grupo lo heredan sus proyectos: el cliente y la conexión con el sistema de gestión. Un proyecto puede cambiarlo para sí. El grupo no tiene trabajo propio: es la suma de sus proyectos." },
-      { foco: "gt", texto: "En Cartera creas grupos y proyectos. ¿Creaste proyectos sueltos y van juntos? Crea el grupo y márcalos, o edita el proyecto y elige su grupo. «Eliminar» te deja mandarlo a la papelera (se restaura) o borrarlo definitivamente con todo lo suyo." },
+      { foco: "gt", texto: "En Cartera creas grupos y proyectos. ¿Creaste proyectos sueltos y van juntos? Crea el grupo y márcalos, o edita el proyecto y elige su grupo. «Eliminar», en el botón «⋯» de la ficha, te deja mandarlo a la papelera (se restaura) o borrarlo definitivamente con todo lo suyo." },
       { foco: "med", texto: "Un proyecto también puede ir suelto, sin grupo, como INDEPENDIENTE. Al preguntar por ALFA, Claude no mezcla nada de INDEPENDIENTE." },
       { foco: "grupo", texto: "Para que Claude se centre en uno, ábrelo en Cartera y pulsa «Copiar para Claude»: se copia una petición lista para pegar, y Claude sabe que «este proyecto» es ese." },
     ],
@@ -145,7 +145,7 @@ export const LECCIONES: Leccion[] = [
     pasos: [
       { foco: "registro", texto: "En el menú Riesgos, o en la pestaña «Seguimiento» de un grupo o proyecto, anotas lo que puede torcerse, lo que se ha decidido y las acciones (también salen solas de las actas que pegues en «Actas», en la misma pestaña). Un riesgo lleva probabilidad, impacto, responsable, acción y fecha." },
       { foco: "propuesto", texto: "El seguimiento lo puedes llevar hablando: «anota como riesgo en Sur que…», «cierra el R-2», «apunta en Norte que…». Si es Claude quien detecta un riesgo, lo deja como «propuesto» para que lo aceptes o lo descartes, aquí o desde Mi semana. Prueba: «mira lo bloqueado y proponme riesgos»." },
-      { foco: "alertas", texto: "Lo que pasa de fecha, o es grave y no tiene acción, se marca en rojo y aparece en Mi semana." },
+      { foco: "alertas", texto: "Lo que pasa de fecha, o es grave y no tiene acción, se marca en rojo y aparece en Mi semana. En la lista puedes agrupar por proyecto o por gravedad." },
       { foco: "informe", texto: "El informe de estado incluye los abiertos y las decisiones del periodo." },
     ],
     prueba: "¿Qué riesgos tengo abiertos?",

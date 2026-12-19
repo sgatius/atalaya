@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ChevronDown, ChevronRight, Eraser, Folder, FolderPlus, MessageSquareText, Pencil, Plus, RotateCcw, Star, FileText, Trash2, FolderTree } from "lucide-react";
 import { api, copiar, fecha, POR_NOMBRE, type Cartera, type Conexiones, type EntradaPapelera, type Espacios, type Ficha, type NodoArbol, type Por, type ResultadoVaciado, type Valores } from "../api";
-import { Confirmar, ir, Modal, useAviso, useCarga, pulsable } from "../ui";
+import { Confirmar, ir, MenuMas, Modal, useAviso, useCarga, pulsable } from "../ui";
 import Espejo from "./Espejo";
 import Metricas from "./Metricas";
 import Informes from "./Informes";
@@ -343,20 +343,21 @@ function Detalle({ id, pestana, onEditar, onNuevo, contexto, onActivar, onElimin
   const tab = PESTANAS.some(([k]) => k === pestana) ? pestana : "resumen";
   return (
     <div className="stack">
-      <section className="card">
-        <div className="migas">{f.camino.map((c, i) => <span key={c.id}>{i > 0 && "› "}<a href={`#/nodo/${c.id}`}>{c.nombre}</a></span>)}</div>
-        <div className="row between" style={{ marginTop: 6 }}>
+      <section className="card ficha-cabeza">
+        {f.camino.length > 1 && <div className="migas">{f.camino.slice(0, -1).map((c) => <span key={c.id}><a href={`#/nodo/${c.id}`}>{c.nombre}</a> ›</span>)}</div>}
+        <div className="row between">
           <div className="row">
             <h1>{f.nombre}</h1>
             <span className={`badge ${f.tipo === "grupo" ? "grupo" : "accent"}`}>{f.tipo}</span>
             {f.estado && <span className="badge">{f.estado}</span>}
             {f.ejemplo && <span className="badge warn" title="Creado con «Crear cartera de ejemplo»">ejemplo</span>}
             {contexto === f.id && <span className="badge ok"><Star size={11} /> abierto para Claude</span>}
+            {f.alias.length > 0 && <span className="muted">También: {f.alias.join(", ")}</span>}
           </div>
           <div className="row">
             <button className="btn" title="Copia una petición para pegarla en Claude Desktop" onClick={async () => { onActivar(f.id); avisar((await copiar(peticion)) ? "Petición copiada: pégala en Claude Desktop" : peticion); }}><MessageSquareText size={15} /> Copiar para Claude</button>
             <button className="btn" onClick={() => onEditar(f)}><Pencil size={15} /> Editar</button>
-            <button className="btn danger" title="Eliminar" onClick={abrirEliminar}><Trash2 size={15} /> Eliminar</button>
+            <MenuMas opciones={[{ texto: `Eliminar ${f.tipo}…`, icono: <Trash2 size={14} />, peligro: true, onClick: abrirEliminar }]} />
           </div>
         </div>
         {eliminar && (
@@ -376,11 +377,10 @@ function Detalle({ id, pestana, onEditar, onNuevo, contexto, onActivar, onElimin
             </div>
           </Modal>
         )}
-        {f.alias.length > 0 && <p className="muted">También: {f.alias.join(", ")}</p>}
+        <nav className="tabs">
+          {PESTANAS.map(([k, texto]) => <a key={k} className={`tab${tab === k ? " on" : ""}`} aria-current={tab === k ? "page" : undefined} href={`#/nodo/${f.id}${k === "resumen" ? "" : `/${k}`}`}>{texto}</a>)}
+        </nav>
       </section>
-      <nav className="tabs">
-        {PESTANAS.map(([k, texto]) => <a key={k} className={`tab${tab === k ? " on" : ""}`} href={`#/nodo/${f.id}${k === "resumen" ? "" : `/${k}`}`}>{texto}</a>)}
-      </nav>
       {tab === "resumen" && (
         <>
           {(!a || a.incompleto || (f.sistema && !f.sistema.listo)) && <div className="card aviso-texto"><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> {(a?.incompleto ?? f.sistema?.aviso ?? "Sin ámbito de trabajo").replace(/\.$/, "")}. <a href={`#/nodo/${f.id}/configuracion`}>Ver configuración</a></div>}
@@ -470,7 +470,7 @@ export default function CarteraView({ seleccion, pestana }: { seleccion?: string
   return (
     <>
       <div className="page-head">
-        <div><h1>Cartera</h1><p className="muted">Tus grupos (programas, clientes) y proyectos. Arrastra un nodo sobre un grupo para moverlo.</p></div>
+        <div><h1>Cartera</h1>{!seleccion && <p className="muted">Tus grupos (programas, clientes) y proyectos. Arrastra un nodo sobre un grupo para moverlo.</p>}</div>
         <div className="row">
           <button className="btn" onClick={() => setForm(vacio("grupo", null))}><FolderPlus size={15} /> Nuevo grupo</button>
           <button className="btn primary" onClick={() => setForm(vacio("proyecto", null))}><Plus size={15} /> Nuevo proyecto</button>
